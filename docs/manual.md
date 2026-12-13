@@ -2,9 +2,15 @@
 
 This manual covers **Godot team projects**. For the graphics preview's direct API workflow, use the [browser game guide](ai-games.md). For a local copy without an orchestrator, import `game/project.godot` in Godot. You can edit that copy without starting a team.
 
+### Creation and approval
+
+Use `python gce.py init MyGame --mode guided` for the full interview or `--mode quick` for scope and playtest criteria. Enter accepts suggestions. Declining or closing input at approval cancels before writing files. Automation can supply an approved `--pitch` and optional `--brief` with `--yes` to skip the interview. Guided mode requires interaction.
+
+New teams created by the wizard or `gce init` pause for kickoff review and stop at v1. Existing projects keep their settings. Desktop **Stop after M1** marks the first milestone as final. Turning off **Allow preset fallbacks** leaves primary roles intact, including pay-per-use coder_1 on Mixed team. Check provider billing controls before a live run.
+
 ### Desktop project choices
 
-- **Desktop Preview 1** goes from name and pitch to **Choose team**. The graphics preview adds **Choose graphics** between these steps. Pick a style, camera and motion setting and enter your own visual direction. **Edit graphics** returns to the brief.
+- **Desktop Preview 1** goes from name and pitch to **Choose team**. The graphics preview adds **Choose graphics** between these steps. Pick a style, camera and motion setting and optionally enter your own visual direction. **Edit graphics** returns to the brief.
 - **Local only** creates a game folder without a Git team. The graphics preview records visual direction in the project's root `ART_GUIDE.md`.
 - **Team presets** create a Git project. The graphics preview writes the owner's direction to `project/KICKOFF.md`. At kickoff, check the resulting `project/ART_GUIDE.md` against that direction. Selecting a style does not redraw the starter.
 - **Lanes** in the graphics preview count the main checkout plus extra worktrees. Choose 1–4. Lane A works in the project, and B through D work in separate directories as needed. The browser game generator uses parallel model calls instead of Git worktrees.
@@ -140,7 +146,7 @@ branch, and the kickoff plan reviews the existing code before tasking. How to un
 
 | `gce` command | Does |
 |---|---|
-| `gce init [DIR]` | scaffold a new game (4 questions, first git commit) or adopt an existing Godot game |
+| `gce init [DIR]` | scaffold a new game (Quick or Guided review, first git commit) or adopt an existing Godot game |
 | `gce start [--fast] [--no-checks] [--commit]` | checks, team + supervisor + Office, open browser |
 | `gce stop [--all]` | stop after the current step (`project/STOP`) |
 | `gce status` | one-screen health view (`ops/status.py`) |

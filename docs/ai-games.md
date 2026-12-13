@@ -4,7 +4,21 @@
 
 Choose **Create with AI** on the desktop home screen. This flow creates a small, original, single-screen Canvas game. You need a compatible chat model and a recent browser. No Git, game editor or AI command-line client is required. The existing **Start a blank game** and **Make a copy** paths create Godot projects and use a separate team configuration.
 
-## 1. Connect
+## 1. Write a brief
+
+Choose **Quick** for essentials or **Guided** for genre-specific questions. You can [save a draft](../README.md#plan-your-first-build) before connecting. Give the game a new folder name and choose where to save it. Describe the player's action, the goal and the visual style. Try this brief.
+
+> Grow a rooftop herb garden before sunset. Click a pot to plant, collect falling raindrops to water it, and harvest ten plants in 90 seconds. Use warm dusk colors and show the rules on screen.
+
+## 2. Describe the graphics
+
+Select **Choose graphics**. Pick **Pixel art**, **Paper cutout**, **Neon grid** or **Ink sketch**. Camera options are Best fit, Side view, Top down, Isometric and Front view. Motion options are Gentle, Energetic, Minimal and Still scenery. Add up to 1,200 characters or leave this blank. For the rooftop garden you could choose **Paper cutout** and write “Layered peach buildings at dusk, turquoise watering cans, bright gold flowers and a dark score strip with large cream numbers.”
+
+Select **Connect a model**. Browser games use a single offline screen with keyboard or pointer controls. Audio and external assets are unavailable.
+
+Every role receives this direction alongside the plan. The game uses procedural Canvas drawing. The reference cards illustrate the styles and do not guarantee an exact result. Use **Edit graphics** on the team screen to revise the brief. The graphics brief is stored in `build.json`. When revising a game, check the brief again. **Load team** restores provider and model assignments, lane count and output cap. Enter your graphics description separately. Browser games need no Godot download.
+
+## 3. Connect
 
 Pick OpenAI, Anthropic, Gemini, OpenRouter or Ollama. For a cloud provider, enter an API key and a chat model ID available to that account. Model IDs shown are editable examples. A chat subscription alone may not include API access. For Ollama, start the server on this computer, choose an installed model and leave the key out. Use a local model if you want processing to remain on your device.
 
@@ -14,25 +28,13 @@ Pick OpenAI, Anthropic, Gemini, OpenRouter or Ollama. For a cloud provider, ente
 
 Keys stay in the running app by default. **Remember** saves the selected key with Windows user encryption when you continue with **Use for all roles** or **Keep role choices**. **Forget key** clears that provider's session field and local saved key. Revoke exposed keys with their provider. Never paste credentials into the idea, role fields or game code.
 
-## 2. Write a brief
-
-Choose **Use for all roles** for a simple first run. Give the game a new folder name and choose where to save it. Describe the player's action, the goal and the visual style. Try this brief.
-
-> Grow a rooftop herb garden before sunset. Click a pot to plant, collect falling raindrops to water it, and harvest ten plants in 90 seconds. Use warm dusk colors and show the rules on screen.
-
-## 3. Describe the graphics
-
-Select **Choose graphics**. Pick **Pixel art**, **Paper cutout**, **Neon grid** or **Ink sketch**. Camera options are Best fit, Side view, Top down, Isometric and Front view. Motion options are Gentle, Energetic, Minimal and Still scenery. Include your own written description (1–1,200 characters). For the rooftop garden you could choose **Paper cutout** and write “Layered peach buildings at dusk, turquoise watering cans, bright gold flowers and a dark score strip with large cream numbers.”
-
-![Graphics menu](screenshots/graphics.png)
-
-Every role receives this direction alongside the plan. The game uses procedural Canvas drawing. The reference cards illustrate the styles and do not guarantee an exact result. Use **Edit graphics** on the team screen to revise the brief. The graphics brief is stored in `build.json`. When revising a game, check the brief again. **Load team** restores provider and model assignments, lane count and output cap. Enter your graphics description separately. Browser games need no Godot download.
-
 ## 4. Assign the team
 
-**Choose team** opens the role table. Set the provider and model ID independently for each row. To add another key, open **Connections**, enter that provider's credentials, then choose **Keep role choices**. Changing providers in a row resets its model to that provider's example or your edited default. **Load team** imports role choices, lane count and output cap from a previous build.json. Check the assignments before running.
+Choose **Use for all roles** for a first run. **Balanced** starts with two coders and 4,096 output tokens per coder and QA. **Economy** uses one coder and 2,048 tokens. **Quality** uses four and 8,192 tokens. Presets keep model assignments. **Local only** blocks cloud builds and tests. Assign Ollama to all active roles for a local build.
 
-![Planner, four coder lanes and a QA model in the desktop wizard](screenshots/ai-team.png)
+**Advanced settings** opens the role table. Set the provider and model ID independently for each row. To add another key, open **Connections**, enter that provider's credentials, then choose **Keep role choices**. Changing providers in a row resets its model to that provider's example or your edited default. **Load team** imports role choices, lane count and output cap from a previous build.json. Check the assignments before running.
+
+There is no automatic model fallback. Generation stops after QA.
 
 | Coding lanes | Work split | Total requests including planning and QA |
 | --- | --- | --- |
@@ -45,7 +47,7 @@ The planner defines the shared design. Each coding lane sends one request in par
 
 ## 5. Create and review
 
-**Create game** asks for confirmation before sending the brief. Leave plan approval on to edit the proposed design before the coding calls. Turn it off to run through QA automatically. **Stop after current calls** prevents later stages. Submitted requests can still finish and incur charges.
+**Review build** shows your scope, playtest, model assignments, request limits and any previous script. Check them before selecting **Approve and start build**. The brief is saved in `build.json`. Leave plan approval on to edit the proposed design before the coding calls. Turn it off to run through QA automatically. **Stop after current calls** prevents later stages. Submitted requests can still finish and incur charges.
 
 The planner requests up to 1,536 output tokens. Each coding and QA request uses the cap shown in Team. The sum is a requested output limit. Input charges, reasoning costs and provider-specific behavior can vary. Use provider billing controls for a monetary limit. Token totals reflect usage reported by the APIs and may be incomplete.
 
@@ -62,7 +64,7 @@ The game runs in a browser worker with network requests restricted by the page p
 | Symptom | What to check |
 | --- | --- |
 | No **Create with AI** on Home | Check the build. Preview 1 only offers the Godot project wizard. |
-| **Choose team** stays disabled | Enter a visual description of 1–1,200 characters. Style cards alone are insufficient. |
+| Cannot continue from graphics | Shorten the optional description to 1,200 characters or fewer. |
 | **List models** is empty | Confirm the provider is configured. For Ollama, start the local server on port 11434 and install a chat model. |
 | A role fails after a successful test | Test that role's actual provider and model. Testing one connection does not test other roles. |
 | The plan looks wrong | Edit it before approval or discard it and revise your idea and graphics. Starting again can incur new charges. |

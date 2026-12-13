@@ -264,6 +264,10 @@ def scaffold(target, name, pitch, preset=None, **opts) -> dict:
     slug = (a.slug or "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", a.name or "")).lower() or "game")[:8]
     topic = a.ntfy_topic or f"{re.sub(r'[^a-z0-9]+', '-', (a.name or '').lower()).strip('-')}-{secrets.token_hex(6)}"
     cfg = build_config(a, slug, topic)
+    if not opts.get("fallback_enabled", True):
+        cfg["fallback"] = {}
+    if opts.get("stop_first"):
+        cfg["stop_after_milestone"] = "M1"
     subs = {"{{GAME_NAME}}": a.name, "{{GAME_NAME_UPPER}}": (a.name or "").upper(), "{{EXE_NAME}}": exe, "{{SLUG}}": slug,
             "{{PITCH}}": (a.pitch or "").replace('"', "'"), "{{NTFY_TOPIC}}": topic, "{{TEAM_TABLE}}": team_table(cfg)}
 

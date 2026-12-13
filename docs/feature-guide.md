@@ -7,7 +7,7 @@ Use the table below to find the files and tools for your project. Use the [setup
 | Workflow | Where visual direction goes in the graphics preview | How to play | What to share |
 | --- | --- | --- | --- |
 | Create with AI | Each model's prompt and `build.json` | Open `Play.html` in Chrome or Edge | Tested `Play.html` |
-| Local only | `ART_GUIDE.md` in the project root | Import `game/project.godot` and press F5 | A tested Godot export |
+| Local only | `GAME_BRIEF.md` and `ART_GUIDE.md` in the project root | Import `game/project.godot` and press F5 | A tested Godot export |
 | Godot team | `project/KICKOFF.md`, then the team's art guide | Godot or the recorded build | The verified export and its required files |
 
 The [browser game workflow](ai-games.md) has a separate progress log. Its QA step reviews code and requires a human playtest. The Office demo is simulated. The rest of this guide covers live Godot projects.
@@ -109,7 +109,7 @@ backup for longer-term recovery.
 
 ## Regression checks
 
-For builds with **Choose graphics**, try a blank description and verify that **Choose team** stays disabled. Enter a description, choose a camera and motion setting and return with **Edit graphics**. Check that all selections persist. Confirm the saved output matches the table above. For a browser game, check the result against the brief in addition to playing a round.
+For builds with **Choose graphics**, verify that a blank description generates a usable brief. Enter a description, choose a camera and motion setting and return with **Edit graphics**. Check that all selections persist. Confirm the saved output matches the table above. For a browser game, check the result against the brief in addition to playing a round.
 
 From the engine checkout, run `python -m unittest tests.test_release_review tests.test_upgrade`.
 These tests use disposable projects and mock game launch. With Playwright installed, run

@@ -10,20 +10,19 @@ to stop the demo. Neither activity requires an editor or an account.
 
 Save a Godot project
 Choose Make a copy or Start a blank game. Name your project and choose an
-existing parent folder. If you see Choose graphics, select a style, camera
-and motion, then describe the colors, characters and interface you want.
-Select Choose team and Local only to work independently. The graphics
-brief records your intent. Saving a copy keeps the original artwork.
+existing parent folder. Choose Quick or Guided and set your first playtest.
+Choose graphics. Written details are optional.
+Select Choose team and Local only to work independently.
+Review and approve creation. Saving a copy keeps the original artwork.
 
 Download Godot Standard separately to edit and run your saved game.
 https://godotengine.org/download/windows/
 We tested version 4.7.2. Import game/project.godot in Godot and press F5.
 
 Browser games (only if Create with AI appears on your home screen)
-Choose Create with AI, select a provider and use its API key or a local
-Ollama model. Test the connection, then select Use for all roles.
-Describe your game and its graphics. Configure the models and coding lanes.
-Choose Create game, review the plan and approve the build. Check the generated
+Choose Create with AI and describe gameplay and graphics. Connect a cloud
+provider or local Ollama model. Choose Use for all roles and a team preset.
+Select Review build and Approve and start build. Review the plan. Check the
 code before opening Play.html in Chrome or Edge. No Godot download is needed.
 
 Provider calls can cost money. Keep credentials out of descriptions and model

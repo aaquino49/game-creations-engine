@@ -1,9 +1,15 @@
 .gitattributes
 .gitignore
+ai_desktop.py
+ai_game.py
+ai_providers.py
 CHANGELOG.md
+creation.py
+creation_ui.py
 desktop.py
 desktop_check.py
 desktop_core.py
+desktop_ui.py
 docs/ai-games.md
 docs/art_guide_template.md
 docs/briefs.md
@@ -26,6 +32,8 @@ docs/screenshots/themes-robots.png
 docs/screenshots/themes-siege.png
 docs/supervising.md
 docs/windows-start.txt
+game_player.html
+graphics_brief.py
 gce.py
 launcher.py
 LICENSE
@@ -39,6 +47,7 @@ ops/preview-files.txt
 ops/probe_models.py
 ops/status.py
 ops/sync_from_project.py
+ops/test_ai_player.py
 ops/test_office_browser.py
 ops/test_orchestrator.py
 presets/claude-only.json
@@ -160,8 +169,10 @@ test_harness/setup_test.py
 tests/__init__.py
 tests/office_fixture.py
 tests/office_layout.test.js
+tests/test_ai_game.py
 tests/test_board_report.py
 tests/test_brief_areas.py
+tests/test_creation.py
 tests/test_desktop.py
 tests/test_gce.py
 tests/test_gce2.py

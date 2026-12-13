@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Creations Engine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1322;color:#edf6ff;font:16px system-ui}
+main{margin:3vh auto;width:min(96vw,145vh,1200px)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(18px,3vw,30px);margin:.3em 0}small{color:#70e3ca;letter-spacing:.15em}
+button{background:#293a58;color:white;font:inherit;border:none;border-radius:8px;padding:9px 16px;cursor:pointer}
+button:hover{color:#7ce5c9}canvas{width:100%;display:block;background:#121b30;aspect-ratio:16/9;touch-action:none;border-radius:12px;margin:16px 0}
+footer{color:#b9cbe4}#state{color:#7ce5c9;max-width:100%;overflow-wrap:anywhere}
+</style></head><body><main><header><div><small>GAME CREATIONS ENGINE</small><h1></h1></div>
+<div><button id="pause">Pause</button> <button id="restart">Restart</button> <button id="full">Full screen</button></div></header>
+<section></section><footer><span id="state" role="status">Loading…</span><span>Click to focus · Keyboard or pointer</span></footer></main>
+<script>
+"use strict";
+const [title,source]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("GCE_DATA"),c=>c.charCodeAt(0))));
+document.title=document.querySelector("h1").textContent=title;
+const state=document.querySelector("#state"), pause=document.querySelector("#pause");
+let worker,canvas,waiting=0,paused=false,last=0,keys={},pointer={x:480,y:270,down:false,click:false};
+const boot=`
+"use strict";
+let ctx,game;
+onmessage=({data:d})=>{
+ if(d.canvas){
+  ctx=d.canvas.getContext('2d');
+  game=create();
+ }else{
+  update(game,d.dt,d.keys,d.pointer);
+  ctx.save();
+  draw(game,ctx);
+  hud(game,ctx);
+  ctx.restore();
+ }
+ postMessage("ok");
+};
+`;
+function stop(message){
+ if(worker)worker.terminate();
+ worker=null;waiting=0;state.textContent=message;
+}
+function start(){
+ stop("Starting…");paused=false;keys={};pointer={x:480,y:270,down:false,click:false};last=0;
+ pause.textContent="Pause";
+ canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;canvas.tabIndex=0;
+ document.querySelector("section").replaceChildren(canvas);
+ if(!canvas.transferControlToOffscreen)return stop("Open this game in a recent Chrome or Edge browser.");
+ const url=URL.createObjectURL(new Blob([boot,"\n",source],{type:"text/javascript"}));
+ worker=new Worker(url);URL.revokeObjectURL(url);
+ worker.onerror=e=>stop("Game error at line "+e.lineno+". Request a revision in the studio.");
+ worker.onmessage=e=>{if(e.data==="ok"){waiting=0;if(!paused)state.textContent="Playing"}};
+ const surface=canvas.transferControlToOffscreen();
+ waiting=performance.now();worker.postMessage({canvas:surface},[surface]);
+ function point(e){
+  const r=canvas.getBoundingClientRect();
+  pointer.x=(e.clientX-r.left)*960/r.width;pointer.y=(e.clientY-r.top)*540/r.height;
+ }
+ canvas.onpointermove=point;
+ canvas.onpointerdown=e=>{canvas.focus();canvas.setPointerCapture(e.pointerId);point(e);pointer.down=pointer.click=true};
+ canvas.onpointerup=canvas.onpointercancel=()=>pointer.down=false;
+ canvas.focus();
+}
+function frame(now){
+ requestAnimationFrame(frame);
+ if(!worker)return;
+ if(waiting && now-waiting>6000 && !document.hidden)return stop("Game stopped responding. Restart or request a revision.");
+ if(paused||waiting)return;
+ const dt=last?Math.min(.05,(now-last)/1000):1/60;
+ last=waiting=now;worker.postMessage({dt,keys,pointer});pointer.click=false;
+}
+onkeydown=e=>{if(e.target!==canvas)return;if(e.code==="Space"||e.code.startsWith("Arrow"))e.preventDefault();keys[e.code]=true};
+onkeyup=e=>keys[e.code]=false;
+onblur=()=>{keys={};pointer.down=false};
+pause.onclick=()=>{if(!worker)return;paused=!paused;last=0;pause.textContent=paused?"Resume":"Pause";state.textContent=paused?"Paused":"Playing";canvas.focus()};
+document.querySelector("#restart").onclick=start;
+document.querySelector("#full").onclick=()=>canvas.requestFullscreen();
+start();requestAnimationFrame(frame);
+</script></body></html>

@@ -10,7 +10,7 @@ Your first goal is to **play a game, save your own copy, and see one change you 
 | Develop with a Godot team | [Set up a team](#4-optional-work-with-an-ai-team) | Git, Python, Godot, engine source and provider accounts |
 | Come back to my game | [Reopen a project](#5-return-to-your-game-and-share-it) | The project folder you saved |
 
-**Check your launcher.** Desktop Preview 1 goes directly to team selection. Skip the graphics step if it isn't shown. In the newer graphics preview, choose **Create with AI** and follow [the browser game journey](docs/ai-games.md). Connect a model, describe gameplay and graphics, choose how many coding lanes work together, then review and play the result. The rest of this walkthrough focuses on the Godot path.
+**Check your launcher.** Desktop Preview 1 goes directly to team selection. Skip the graphics step if it isn't shown. In the newer graphics preview, choose **Create with AI** and follow [the browser game journey](docs/ai-games.md). Describe gameplay and graphics, connect a model, choose how many coding lanes work together, then review and play the result. The rest of this walkthrough focuses on the Godot path.
 
 ## 1. Explore the app
 
@@ -29,8 +29,8 @@ You can also explore two features before making a project.
 
 1. Under **Star Ferry**, choose **Make a copy**. For this walkthrough, leave **Start a blank game** for later. A blank game starts with a title screen and needs gameplay added.
 2. Name your game **First Flight**. Keep the suggested pitch or write your own. Under **Save inside**, choose a folder you can find again, such as Documents.
-3. If you see **Choose graphics**, select it. Try **Neon grid**, **Front view** and **Gentle**. Describe the look you want, for example “A lavender ship gliding past teal planets, with gold cargo lights.” The brief goes into ART_GUIDE.md. You'll change the starter yourself in the next section.
-4. Select **Choose team → Local only → Create project**. This makes a new folder called `First Flight`. The original sample stays intact.
+3. In the current source choose **Quick → Continue**. Set the playtest to “Deliver twelve stars and restart.” Select **Choose graphics**. Try **Neon grid**, **Front view** and **Gentle**. Describe the look you want, for example “A lavender ship gliding past teal planets, with gold cargo lights.” The brief goes into ART_GUIDE.md. You'll change the starter yourself in the next section.
+4. Select **Choose team → Local only → Review project → Approve and create** (Preview 1 uses **Create project**). This makes a new folder called `First Flight`. The original sample stays intact.
 5. Choose **Open folder**. Find `game/project.godot` and remember its location. That's the file you'll use to reopen your game.
 
 **You can stop here.** Your project is saved even if you haven't installed Godot yet. A local copy contains the game without an agent team. If you want a team from the beginning, choose a provider in step 4 instead and follow [the team instructions](#4-optional-work-with-an-ai-team).

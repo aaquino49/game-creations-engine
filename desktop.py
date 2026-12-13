@@ -10,41 +10,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 import desktop_core as core
 
-BG, CARD, ACCENT = "#0d1424", "#19263c", "#7ce5c9"
-WHITE, MUTED, GOLD = "#f0f6ff", "#b0c3dc", "#ffcf78"
-
-
-def panel(parent, color=CARD):
-    return tk.Frame(parent, bg=color)
-
-
-def text(parent, value, size=15, color=WHITE, bold=False, **pack):
-    label = tk.Label(parent, text=value, fg=color, bg=parent["bg"], anchor="w", justify="left",
-                     font=("Segoe UI", -size, "bold" if bold else "normal"))
-    label.pack(**({"anchor": "w"} | pack))
-    return label
-
-
-def button(parent, title, action, primary=False, **pack):
-    b = tk.Button(parent, text=title, command=action, font=("Segoe UI", -14, "bold"),
-                  bg=ACCENT if primary else "#2c3d59", fg=BG if primary else WHITE,
-                  activebackground="#acf4de", activeforeground=BG, relief="flat",
-                  borderwidth=0, padx=17, pady=9, cursor="hand2", highlightthickness=1)
-    b.pack(**({"side": "left", "padx": (0, 9)} | pack))
-    return b
-
-
-def field(parent, var, width=50):
-    e = tk.Entry(parent, textvariable=var, font=("Segoe UI", -16), width=width,
-                 bg="#243550", fg=WHITE, insertbackground=WHITE, relief="flat")
-    e.pack(side="left", ipady=7, padx=(0, 9))
-    return e
-
-
-def row(parent, pad=6):
-    f = panel(parent, parent["bg"])
-    f.pack(fill="x", pady=pad)
-    return f
+from desktop_ui import BG, CARD, ACCENT, WHITE, MUTED, GOLD, panel, text, row, button, field
+from ai_desktop import AIStudio
+from graphics_brief import Graphics
+from creation_ui import Creation
 
 
 class Studio:
@@ -58,6 +27,7 @@ class Studio:
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.busy = False
         self.http = None
+        self.lane_vars = {}
         self.images = {}
         self.team = ""
         self.key = "glowline"
@@ -71,10 +41,13 @@ class Studio:
             button(top, title, lambda go=fn: self.navigate(go), side="right")
         self.body = panel(root, BG)
         self.body.pack(fill="both", expand=True, padx=32, pady=(18, 10))
+        self.ai = AIStudio(self)
         self.home()
 
     def navigate(self, fn):
         if not self.busy:
+            if getattr(self.ai, "build", None):
+                self.ai.build.keys.clear()
             fn()
 
     def page(self, tag, title, hint):
@@ -86,7 +59,7 @@ class Studio:
 
     def home(self):
         self.page("START HERE", "What would you like to make?",
-                  "Play a sample or create your own copy. No AI account required.")
+                  "Create with AI makes a browser game. To edit a sample copy or a blank project, download Godot 4.7.2.")
         tiles = row(self.body)
         for i, (key, (title, desc)) in enumerate(core.GAMES.items()):
             box = panel(tiles)
@@ -101,11 +74,15 @@ class Studio:
             actions.pack(fill="x", padx=18, pady=15)
             button(actions, "Play", lambda k=key: self.play(k), True)
             button(actions, "Make a copy", lambda k=key: self.start(k))
-        actions = row(self.body, 13)
+        actions = row(self.body, 8)
+        button(actions, "Create with AI", self.ai.brief, True)
         button(actions, "Start a blank game", lambda: self.start(""))
         button(actions, "Open Office demo", self.demo)
         button(actions, "Take the tutorial", self.tutorial)
-        text(self.body, "The Office opens in your browser and runs locally while this window stays open.", 14, MUTED)
+        link = text(self.body, "Download Godot for Windows  ↗", 14, ACCENT, True)
+        link.configure(cursor="hand2", takefocus=True)
+        for event in ("<Button-1>", "<Return>"):
+            link.bind(event, lambda _: webbrowser.open(core.TOOLS["godot"][2]))
 
     def task(self, title, run, success, retry):
         if self.busy:
@@ -176,7 +153,7 @@ class Studio:
     def lesson(self):
         self.page("TUTORIAL   /   2 OF 2", "Turn the puzzle into your game",
                   "Create a local copy of Glowline. The original sample stays untouched.")
-        for n, title in enumerate(("Pick a project name and parent folder.", "Choose Local only and click Create project.",
+        for n, title in enumerate(("Choose Quick, set the scope and pick a visual style.", "Choose Local only, review and approve your project.",
                                    "Open the editor, then press F5 to play your copy."), 1):
             text(self.body, f"  {n}     {title}", 18, WHITE, True, pady=14)
         text(self.body, "You can save your project now and install Godot later from Tools.", 15, MUTED, pady=12)
@@ -184,6 +161,11 @@ class Studio:
 
     def start(self, key):
         self.key = key
+        self.graphics = Graphics()
+        self.creation = Creation(self)
+        self.show_models = False
+        self.allow_fallback = tk.BooleanVar(value=True)
+        self.stop_first = tk.BooleanVar(value=False)
         self.team, self.models = "", {}
         title, pitch = core.GAMES.get(key, ("My Game", ""))
         self.name.set(title + " Remix" if key else title)
@@ -191,15 +173,21 @@ class Studio:
         self.details()
 
     def details(self):
-        self.page("NEW PROJECT   /   1 OF 2", "Name your game",
-                  "Choose a parent folder. A new folder with your game's name will be created inside it.")
+        self.page("GODOT PROJECT   /   GAME IDEA", "Name your game",
+                  "Save your project now. Download Godot 4.7.2 separately to open, edit and run the saved game.")
         for title, var in [("Project name", self.name), ("One-sentence pitch", self.pitch), ("Save inside", self.parent)]:
             text(self.body, title, 15, WHITE, True, pady=(12, 0))
             line = row(self.body)
             field(line, var, 72)
             if var is self.parent:
                 button(line, "Browse", self.browse)
-        button(row(self.body, 18), "Choose team", self.choose, True)
+        self.creation.controls(self.choose, self.draft, lambda: self.draft(True))
+
+    def draft(self, load=False):
+        pitch = self.creation.draft(load, self.name, self.pitch.get(), self.graphics, self.key)
+        if pitch is not None:
+            self.pitch.set(pitch)
+            self.details()
 
     def browse(self):
         path = filedialog.askdirectory(mustexist=True)
@@ -215,11 +203,14 @@ class Studio:
         except ValueError as error:
             messagebox.showerror("Check project details", str(error))
             return
-        self.providers(self.team)
+        self.creation.begin(self.values()[2], self.details, self.art, self.draft)
+
+    def art(self):
+        self.graphics.show(self, self.creation.last, lambda: self.providers(self.team))
 
     def providers(self, preset):
         self.team = preset
-        self.page("NEW PROJECT   /   2 OF 2", "Choose a team",
+        self.page("GODOT PROJECT   /   TEAM", "Choose a team",
                   "Local only creates a Godot project. Other options add Git and agent configuration. No agents will run.")
         options = row(self.body, 3)
         for title, key in core.TEAMS.items():
@@ -232,36 +223,74 @@ class Studio:
              14, GOLD if missing else MUTED, pady=6)
         self.inputs = {}
         if specs:
+            def toggle():
+                self.show_models = not self.show_models
+                self.providers(preset)
+            settings = row(self.body, 1)
+            button(settings, "Hide models" if self.show_models else "Advanced settings", toggle)
+            for title, option in [("Allow preset fallbacks", self.allow_fallback), ("Stop after M1", self.stop_first)]:
+                tk.Checkbutton(settings, text=title, variable=option, bg=BG, fg=WHITE, selectcolor=CARD,
+                               activebackground=BG, activeforeground=ACCENT, font=("Segoe UI", -14)).pack(side="left")
+            self.inputs = {role: self.models.setdefault((preset, role), tk.StringVar(value=spec["model"]))
+                           for role, spec in specs.items()}
+            if not self.show_models:
+                text(self.body, "Review the model list before creating the project. Live runs can incur charges.", 15, MUTED, pady=12)
+                if preset == "default":
+                    text(self.body, "Mixed team uses pay-per-use coder_1 even with fallbacks disabled.", 15, GOLD)
+                text(self.body, "The team pauses for kickoff approval and stops at v1 unless you select M1.", 15, WHITE)
+        if specs and self.show_models:
             text(self.body, "Edit model IDs below. Sign in through each provider's own app. Never paste API keys here.", 14, MUTED)
             grid = row(self.body, 2)
             for i, (role, spec) in enumerate(specs.items()):
                 cell = panel(grid, BG)
                 cell.grid(row=i // 2, column=i % 2, sticky="w", padx=(0, 16), pady=0)
                 text(cell, role + "   /   " + spec["kind"], 13, ACCENT)
-                var = self.models.setdefault((preset, role), tk.StringVar(value=spec["model"]))
-                self.inputs[role] = var
-                field(row(cell, 0), var, 40).pack_configure(ipady=3)
-            text(self.body, "Live agents can run unattended commands and incur charges. Review config.json before launch.", 14, GOLD)
-        else:
+                var = self.inputs[role]
+                field(row(cell, 0), var, 40).pack_configure(ipady=1)
+        elif not specs:
             text(self.body, "No login, Git repository or team files. Install Godot to edit your project.", 16, WHITE, pady=24)
         actions = row(self.body, 6)
-        button(actions, "Create project", self.save, True)
-        button(actions, "Back", self.details)
-        button(actions, "Tool setup", lambda: self.tools(self.choose))
+        button(actions, "Review project", self.save, True)
+        button(actions, "Edit graphics", self.art)
+        button(actions, "Tool setup", lambda: self.tools(lambda: self.providers(self.team)))
         if specs:
             button(actions, "Reset models", lambda: self.reset_models(specs))
+            lanes = self.lane_vars.setdefault(preset, tk.StringVar(value="3" if preset == "default" else "2"))
+            text(actions, "Lanes", 14, side="left")
+            tk.Spinbox(actions, values=("1", "2", "3", "4"), state="readonly", width=3,
+                       textvariable=lanes, font=("Segoe UI", -16)).pack(side="left", padx=7)
 
     def reset_models(self, specs):
         for role, var in self.inputs.items():
             var.set(specs[role]["model"])
 
     def save(self):
-        args = (*self.values(), self.key, self.team, {k: v.get().strip() for k, v in self.inputs.items()})
-        self.task("Creating " + args[1], lambda: core.create(*args), self.done, self.choose)
+        parent, name, pitch = self.values()
+        models = {k: v.get().strip() for k, v in self.inputs.items()}
+        lanes = int(self.lane_vars[self.team].get()) if self.team else None
+        graphics, design = self.graphics.brief(), self.creation.brief()
+        fallback, stop_first = self.allow_fallback.get(), self.stop_first.get()
+        preset, starter = self.team, self.key
+        team = "Local only • no agents or model calls"
+        if preset:
+            roles = "\n".join(f"{role}   /   {model}" for role, model in models.items())
+            team = (f"{preset} • {lanes} lanes • plan approval required • stop at {'M1' if stop_first else 'v1'}\n"
+                    f"Preset fallbacks {'enabled' if fallback else 'disabled'}. Live runs can cost money. No dollar cap.\n"
+                    + ("Includes pay-per-use coder_1.\n" if preset == "default" else "") + roles)
+        summary = (f"{Path(parent) / name}\nStarter: {starter or 'Blank'} • Existing artwork stays unchanged.\n"
+                   f"{team}\n\n{pitch}\n\n{design}\n\n{graphics}")
+
+        def create():
+            return core.create(parent, name, pitch, starter, preset, models, lanes, graphics, design,
+                               fallback=fallback, stop_first=stop_first)
+
+        self.creation.review(name, summary, lambda: self.task("Creating " + name, create, self.done, self.choose),
+                             self.details, self.art, lambda: self.providers(preset), self.draft)
 
     def done(self, dest):
         self.page("PROJECT CREATED", self.name.get(), str(dest))
-        text(self.body, "Open game/project.godot and press F5 to test your game.", 18, WHITE, True, pady=10)
+        text(self.body, "Open game/project.godot in Godot and press F5 to test your game.", 18, WHITE, True, pady=10)
+        text(self.body, "Graphics brief saved in " + ("project/KICKOFF.md" if self.team else "ART_GUIDE.md"), 15, ACCENT)
         if self.team:
             text(self.body, "Team saved in orchestrator/config.json. Review permissions and costs before running start.bat.", 14, GOLD)
         if self.key:
@@ -273,7 +302,7 @@ class Studio:
         if godot:
             button(actions, "Open Godot", lambda: subprocess.Popen([godot, "--editor", "--path", str(dest / "game")]))
         else:
-            button(actions, "Get Godot", lambda: self.tools(lambda: self.done(dest)))
+            button(actions, "Download Godot", lambda: webbrowser.open(core.TOOLS["godot"][2]))
         button(actions, "Home", self.home)
 
     def tools(self, back=None):

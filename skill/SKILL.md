@@ -30,7 +30,7 @@ ENGINE/docs/                    PLAYBOOK, supervising (check-in prompt), intervi
 
 Track these as todos; each step's output feeds the next.
 
-1. **Interview** the owner (`ENGINE/docs/interview.md`): mechanics, setting, signature systems, length, art style; then the team. Offer `presets/default.json` as the recommended lineup and say what costs money (paid Muse is pay-per-use). Use AskUserQuestion with recommended options first. Don't skip it: the design answers shape every brief, and model and money choices are the owner's to make.
+1. **Interview** the owner (`ENGINE/docs/interview.md`): offer Quick or Guided, tailor questions to the pitch and confirm the scope, first playtest, graphics and team. Offer `presets/default.json` as the recommended lineup and say what costs money (paid Muse is pay-per-use). Use AskUserQuestion with recommended options first. Don't skip it: the design answers shape every brief, and model and money choices are the owner's to make.
 
 2. **Check tools and models.** `godot_console`, `git`, `python`, and the CLIs in the lineup (`claude`, `codex`, `opencode`). Confirm model ids (`opencode models`) and run `python ENGINE/ops/probe_models.py ENGINE/presets/default.json` (or the chosen preset). Benchmark candidate free models with `scripts/benchmark_models.py` from a short path outside any repo. Never make a free model the only option for a role.
 
@@ -38,7 +38,7 @@ Track these as todos; each step's output feeds the next.
    ```
    gce init "<dir>" --name "<Game>" --pitch "<one sentence>" --preset <name> --art generated --brief notes.md --yes
    ```
-   Ask the 4 questions first (name, pitch, team preset, art: `generated` needs Codex, `placeholder` is shapes/CC0). If the owner's team differs from a preset only slightly, write a preset file into `ENGINE/presets/` so it's reusable. Keep `codex:work-asset` with **no fallback** when art needs image generation. Lanes must be outside OneDrive. When the folder has a Godot project (`project.godot`), offer adoption: `gce init` moves it to `game/` on a new `ai-team` branch, copies the engine files, and the kickoff plan builds on the existing code. Then `gce start` (checks, team + supervisor + Office) instead of the manual `start.bat`/`supervise.bat` launch.
+   Use the Quick or Guided interview and review the brief with the owner before using `--yes`. Include the initialization details (name, pitch, team preset, art: `generated` needs Codex, `placeholder` is shapes/CC0). If the owner's team differs from a preset only slightly, write a preset file into `ENGINE/presets/` so it's reusable. Keep `codex:work-asset` with **no fallback** when art needs image generation. Lanes must be outside OneDrive. When the folder has a Godot project (`project.godot`), offer adoption: `gce init` moves it to `game/` on a new `ai-team` branch, copies the engine files, and the kickoff plan builds on the existing code. Then `gce start` (checks, team + supervisor + Office) instead of the manual `start.bat`/`supervise.bat` launch.
 
 4. **Write the design docs** in the new project: `project/GDD.md` (from `docs/gdd_template.md`), `project/ART_GUIDE.md` (`docs/art_guide_template.md`), the SETUP sections of `project/ARCHITECTURE.md`, and `project/decisions.md` (every interview answer with its reason). Download CC0 art backbones into `asset_library/` if the art guide calls for them.
 

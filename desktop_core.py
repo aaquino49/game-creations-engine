@@ -51,7 +51,7 @@ def check_destination(parent, name, pitch):
     return dest
 
 
-def create(parent, name, pitch, key, preset="", models=None):
+def create(parent, name, pitch, key, preset="", models=None, lanes=None, graphics="", design="", fallback=True, stop_first=False):
     dest = check_destination(parent, name, pitch)
     if key and key not in GAMES:
         raise ValueError("Unknown starter.")
@@ -68,6 +68,15 @@ def create(parent, name, pitch, key, preset="", models=None):
             if key:
                 args += ["--starter", key]
             options = gce.build_parser().parse_args(args)
+            if graphics or design:
+                brief = Path(work) / "graphics.md"
+                brief.write_text(pitch + "\n\n" + design + "\n\n### Owner's graphics brief\n\n" + graphics, encoding="utf-8")
+                options.brief = str(brief)
+            if lanes is not None and (type(lanes) is not int or not 1 <= lanes <= 4):
+                raise ValueError("Choose 1 to 4 lanes.")
+            options.lanes = lanes
+            options.fallback_enabled = fallback
+            options.stop_first = stop_first
             options.models = {k: v for k, v in (models or {}).items() if k in specs and v != specs[k]["model"]}
             if gce.cmd_init(options):
                 raise RuntimeError("Project creation failed. Check Git, folder permissions and free space.")
@@ -76,6 +85,10 @@ def create(parent, name, pitch, key, preset="", models=None):
                 path = project / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
+            if design:
+                (project / "GAME_BRIEF.md").write_text(f"# {name}\n\n{pitch}\n\n{design}\n", encoding="utf8")
+            if graphics:
+                (project / "ART_GUIDE.md").write_text("# Graphics brief\n\n" + graphics + "\n", encoding="utf-8")
         if dest.exists():
             raise FileExistsError(dest)
         project.rename(dest)

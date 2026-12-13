@@ -25,14 +25,25 @@ The **graphics preview** adds **Create with AI** and **Choose graphics**. The sc
 
 **[Download Godot Standard for Windows](https://godotengine.org/download/windows/) separately for saved Godot projects.** We tested 4.7.2. Import `game/project.godot` in Godot and press **F5**. The packaged samples and generated browser games run without the editor.
 
+## Plan your first build
+
+Run the current source with `python desktop.py`. Desktop Preview 1 predates these controls.
+
+1. Choose **Create with AI**, **Make a copy** or **Start a blank game**. Name the game and describe what the player does.
+2. Pick **Quick** to set scope, essentials, a first playtest and exclusions. **Guided** adds genre, audience, gameplay, progression, accessibility, art and story. Godot also supports planning audio, devices and multiplayer. Leave optional fields blank to delegate them.
+3. Choose graphics and team settings. **Save draft** stores creative answers and graphics in a local JSON file. Use **Load draft** with the same path and starter. Recheck the destination and team and reattach any revision script. Drafts exclude those settings and credentials. Keep secrets out of free text.
+4. Check the destination, scope, models and costs. Edit any section before approval. **Approve and create** saves Godot files. **Approve and start build** starts browser generation. The optional plan review follows the first call.
+
+Try “A stranded robot explores a planet on limited battery power.” Local keyword matching suggests Survival and asks about the biggest threat and how to recover. Change the genre to change the questions. A useful playtest might be “Collect three parts, return to the ship and restart without reloading.”
+
 ## Describe the graphics
 
-In the graphics preview, describe gameplay first. Select **Choose graphics**, pick a style, camera and motion, then enter a visual description. For example, “A tiny teal fox crosses a misty pine forest. Use warm lanterns and a cream score panel with leaf icons.”
+In the graphics preview, describe gameplay first. Select **Choose graphics**, pick a style, camera and motion, then optionally enter a visual description. For example, “A tiny teal fox crosses a misty pine forest. Use warm lanterns and a cream score panel with leaf icons.”
 
-![Four style cards and the required visual description](docs/screenshots/graphics.png)
+Leave the description blank to generate direction from the selections.
 
 - **Browser game** — Every model receives the brief. Assign providers and models to the planner, one to four coding lanes and QA. Review the plan, generate the game and open `Play.html`. See [the AI game guide](docs/ai-games.md).
-- **Godot project** — The wizard saves your direction in `ART_GUIDE.md` for local copies or `project/KICKOFF.md` for teams. A copied starter keeps its artwork until you or your team change it.
+- **Godot project** — The wizard saves your direction in `GAME_BRIEF.md` and `ART_GUIDE.md` for local copies or `project/KICKOFF.md` for teams. A copied starter keeps its artwork until you or your team change it.
 
 ## Running the source download
 

@@ -2,7 +2,7 @@
 """gce: one command to set up, start and steer a game.
 
   python setup.py            # once: checks tools, installs the skill AND a `gce` command
-  gce init                   # 4 questions, scaffolds, first git commit
+  gce init                   # Quick or Guided review, scaffolds, first git commit
   gce start                  # checks, starts team + supervisor + The Office, opens the browser
 """
 from __future__ import annotations
@@ -393,7 +393,7 @@ def overview_lines() -> list[str]:
     return [
         "Game Creations Engine (gce): one command to set up, start and steer a game",
         "Commands: init | check | start | stop | status | report | office | ask | play | builds | release | upgrade | demo | doctor | go",
-        "  init [DIR] ............ scaffold a new game (4 questions, first git commit)",
+        "  init [DIR] ............ scaffold a new game (Quick or Guided review, first git commit)",
         "  start ................. checks, launch team + supervisor + Office, open browser",
         "  stop / status / office / ask / play / demo / doctor / go (see gce --help)",
         proj_line,
@@ -578,7 +578,7 @@ def cmd_init_adopt(tresolved: Path, a: argparse.Namespace, hits: list[Path],
     sa = _ap.Namespace(target=str(tresolved), name=name, pitch=pitch, preset=preset,
                        exe=None, slug=None, agent=None, role=None, coders=None, fallback=None,
                        paid=None, lanes=None, lane_root="~", godot="godot", ntfy_topic=None,
-                       no_expansion=False, force=True, no_preset=False)
+                       no_expansion=True, force=True, no_preset=False)
     exe = re.sub(r"[^A-Za-z0-9]", "", (name or "").title())
     slug = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", name or "")).lower()[:8] or "game"
     topic = f"{re.sub(r'[^a-z0-9]+', '-', (name or '').lower()).strip('-')}-{secrets.token_hex(6)}"
@@ -691,6 +691,20 @@ def cmd_init(a: argparse.Namespace) -> int:
     except Exception:  # noqa: BLE001
         runnable_presets = lambda: []  # noqa: E731
 
+    def review(notes, adoption=False):
+        if a.yes:
+            return notes
+        from creation import interview
+        try:
+            if adoption:
+                print("Adoption will move your existing game to game/ on a new ai-team branch.")
+            return interview(a.mode.title(), name, pitch, preset, art, notes, tresolved)
+        except EOFError:
+            return None
+
+    if a.yes and a.mode == "guided":
+        print("Guided mode requires interactive review. For automation use --brief and --yes.")
+        return 2
     target = Path(a.project or a.dir or ".").expanduser()
     # Resolve without requiring existence.
     try:
@@ -778,6 +792,10 @@ def cmd_init(a: argparse.Namespace) -> int:
                 art = choice
         if art not in ("generated", "placeholder"):
             print("art must be 'generated' or 'placeholder'")
+            return 2
+        brief_text = review(brief_text, adoption=True)
+        if brief_text is None:
+            print("Project creation cancelled.")
             return 2
         return cmd_init_adopt(tresolved, a, hits, name, pitch, preset, art, brief_text)
     if tresolved.exists() and any(tresolved.iterdir()):
@@ -867,11 +885,18 @@ def cmd_init(a: argparse.Namespace) -> int:
         print("art must be 'generated' or 'placeholder'")
         return 2
 
+    brief_text = review(brief_text)
+    if brief_text is None:
+        print("Project creation cancelled.")
+        return 2
     # Scaffold via the refactored function (same output as the CLI).
     from scripts.scaffold import scaffold as do_scaffold
 
     try:
-        info = do_scaffold(str(tresolved), name, pitch, preset=preset, models=getattr(a, "models", {}))
+        info = do_scaffold(str(tresolved), name, pitch, preset=preset, models=getattr(a, "models", {}),
+                           lanes=getattr(a, "lanes", None), no_expansion=True,
+                           fallback_enabled=getattr(a, "fallback_enabled", True),
+                           stop_first=getattr(a, "stop_first", False))
     except SystemExit as e:
         print(str(e))
         return e.code if isinstance(e.code, int) else 2
@@ -1269,6 +1294,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--preset", default=None)
     p_init.add_argument("--starter", choices=["glowline", "starferry"], help="install a playable game in a new folder")
     p_init.add_argument("--art", default=None, choices=["generated", "placeholder"])
+    p_init.add_argument("--mode", choices=["quick", "guided"], default="quick",
+                        help="interactive creation interview (default: quick)")
     p_init.add_argument("--brief", default=None, help="file with a longer owner description")
     p_init.add_argument("--yes", action="store_true", help="non-interactive (provide --pitch or a playable --starter)")
     p_init.add_argument("--branch", default="ai-team", help="adopt mode: branch to create (default ai-team)")
