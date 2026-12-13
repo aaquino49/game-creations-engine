@@ -4,7 +4,7 @@ Use the table below to find the files and tools for your project. Use the [setup
 
 ## Choose the right project
 
-| Workflow | Where visual direction goes in the graphics preview | How to play | What to share |
+| Workflow | Where visual direction goes in Desktop Preview 2 | How to play | What to share |
 | --- | --- | --- | --- |
 | Create with AI | Each model's prompt and `build.json` | Open `Play.html` in Chrome or Edge | Tested `Play.html` |
 | Local only | `GAME_BRIEF.md` and `ART_GUIDE.md` in the project root | Import `game/project.godot` and press F5 | A tested Godot export |

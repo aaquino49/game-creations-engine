@@ -6,19 +6,19 @@ Your first goal is to **play a game, save your own copy, and see one change you 
 | --- | --- | --- |
 | See what the engine can do | [Explore the app](#1-explore-the-app) | Windows 11 x64 and the packaged app |
 | Make something playable | [Copy a game](#2-make-your-own-copy) | The app to save it, Godot to edit it |
-| Generate a browser game (graphics preview) | [Describe the game and graphics](docs/ai-games.md) | Chat API key or local Ollama model |
+| Generate a browser game (Preview 2) | [Describe the game and graphics](docs/ai-games.md) | Chat API key or local Ollama model |
 | Develop with a Godot team | [Set up a team](#4-optional-work-with-an-ai-team) | Git, Python, Godot, engine source and provider accounts |
 | Come back to my game | [Reopen a project](#5-return-to-your-game-and-share-it) | The project folder you saved |
 
-**Check your launcher.** Desktop Preview 1 goes directly to team selection. Skip the graphics step if it isn't shown. In the newer graphics preview, choose **Create with AI** and follow [the browser game journey](docs/ai-games.md). Describe gameplay and graphics, connect a model, choose how many coding lanes work together, then review and play the result. The rest of this walkthrough focuses on the Godot path.
+**Check your launcher.** Desktop Preview 1 goes directly to team selection. Skip the graphics step if it isn't shown. In Preview 2, choose **Create with AI** and follow [the browser game journey](docs/ai-games.md). Describe gameplay and graphics, connect a model, choose how many coding lanes work together, then review and play the result. The rest of this walkthrough focuses on the Godot path.
 
 ## 1. Explore the app
 
-1. Open [GitHub Releases](https://github.com/aaquino49/game-creations-engine/releases). Under **Assets**, download **Game-Creations-Engine-Windows.zip**. The **Code → Download ZIP** button gives you source code, which [has different setup steps](START-HERE.md).
+1. Open [GitHub Releases](https://github.com/aaquino49/game-creations-engine/releases/tag/v1.6.0-desktop-preview.2). Under **Assets**, download **Game-Creations-Engine-Windows.zip**. The **Code → Download ZIP** button gives you source code, which [has different setup steps](START-HERE.md).
 2. Choose **Extract All**, open the extracted folder, and double-click **Game Creations Engine.exe**. The Windows preview is unsigned. Use the release from this repository and follow your computer's security policies.
 3. Under **Star Ferry**, click **Play**. Press Space to start. Use the arrow keys to catch gold stars and avoid pink storms. Press Escape to return to the launcher.
 
-![Desktop Preview 1 with Play and Make a copy buttons for each game](docs/screenshots/desktop-preview-1.png)
+![Desktop Preview 2 with Play and Make a copy buttons for each game](docs/screenshots/desktop.png)
 
 You can also explore two features before making a project.
 
@@ -29,7 +29,7 @@ You can also explore two features before making a project.
 
 1. Under **Star Ferry**, choose **Make a copy**. For this walkthrough, leave **Start a blank game** for later. A blank game starts with a title screen and needs gameplay added.
 2. Name your game **First Flight**. Keep the suggested pitch or write your own. Under **Save inside**, choose a folder you can find again, such as Documents.
-3. In the current source choose **Quick → Continue**. Set the playtest to “Deliver twelve stars and restart.” Select **Choose graphics**. Try **Neon grid**, **Front view** and **Gentle**. Describe the look you want, for example “A lavender ship gliding past teal planets, with gold cargo lights.” The brief goes into ART_GUIDE.md. You'll change the starter yourself in the next section.
+3. In Preview 2 choose **Quick → Continue**. Set the playtest to “Deliver twelve stars and restart.” Select **Choose graphics**. Try **Neon grid**, **Front view** and **Gentle**. Describe the look you want, for example “A lavender ship gliding past teal planets, with gold cargo lights.” The brief goes into ART_GUIDE.md. You'll change the starter yourself in the next section.
 4. Select **Choose team → Local only → Review project → Approve and create** (Preview 1 uses **Create project**). This makes a new folder called `First Flight`. The original sample stays intact.
 5. Choose **Open folder**. Find `game/project.godot` and remember its location. That's the file you'll use to reopen your game.
 

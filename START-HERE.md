@@ -6,9 +6,11 @@
 
 **GitHub source** • Extract the full Code ZIP, install Python 3.11+ with Tcl/Tk and open Start Here.bat. Run `py -3 desktop.py` from PowerShell for diagnostics, or `py -3 launcher.py` for the classic text menu without Tk. The source version needs Godot to play the samples.
 
-**Check your version.** The [public Desktop Preview 1](https://github.com/aaquino49/game-creations-engine/releases/tag/v1.6.0-desktop-preview.1) supports Godot projects and the Office demo. If the home screen has no **Create with AI**, skip to [the sample games](#2-try-the-three-starting-points). Only builds with the graphics wizard ask for a visual description.
+**[Download Windows Desktop Preview 2](https://github.com/aaquino49/game-creations-engine/releases/tag/v1.6.0-desktop-preview.2)** for Quick and Guided creation. Preview 1 has the sample games and Office demo but lacks browser generation.
 
-## Create a browser game with an API key (graphics preview)
+To verify the ZIP, run `Get-FileHash ./Game-Creations-Engine-Windows.zip -Algorithm SHA256` in the download folder. Compare the result with the Windows entry in `SHA256SUMS.txt` from the same release.
+
+## Create a browser game with an API key (Preview 2)
 
 Use **Create with AI** for direct API access or local Ollama. The [AI game walkthrough](docs/ai-games.md) explains model IDs, role assignments, lane count, optional encrypted storage and costs. The instructions for Godot teams below apply to a separate workflow.
 
@@ -20,12 +22,12 @@ Use **Create with AI** for direct API access or local Ollama. The [AI game walkt
 
 ## 3. Create a game
 
-Select **Make a copy** below a sample or **Start a blank game**. Choose a new name and an existing parent folder. In Preview 1, select **Choose team**. In the current source, select **Quick** or **Guided** and **Continue**. Set your first playtest, then **Choose graphics**. Details are optional up to 1,200 characters. Use **Edit graphics** to revise your choices. Select **Choose team → Review project → Approve and create**. Local projects save the brief in `GAME_BRIEF.md` and `ART_GUIDE.md` and teams save it in `project/KICKOFF.md`. The starter artwork stays unchanged until edited.
+Select **Make a copy** below a sample or **Start a blank game**. Choose a new name and an existing parent folder. In Preview 1, select **Choose team**. In Preview 2, select **Quick** or **Guided** and **Continue**. Set your first playtest, then **Choose graphics**. Details are optional up to 1,200 characters. Use **Edit graphics** to revise your choices. Select **Choose team → Review project → Approve and create**. Local projects save the brief in `GAME_BRIEF.md` and `ART_GUIDE.md` and teams save it in `project/KICKOFF.md`. The starter artwork stays unchanged until edited.
 
 **Download [Godot Standard](https://godotengine.org/download/windows/) separately to run or edit a saved Godot project.** The desktop browser game flow does not require Godot. If your chosen project folder already exists, use a new name.
 
 - **Local only** saves the game and license without a team. No Git is needed. Import the new game/project.godot in Godot, then press F5. In Star Ferry, try [changing the ship color](USER-JOURNEY.md#3-make-one-visible-change). In Glowline, edit game/scripts/glow_board.gd. The blank template has a title screen ready for your gameplay.
-- **Claude Code**, **OpenCode** and **Mixed team** create a full Git project. In the graphics preview, choose 1–4 work lanes, counting the main project as lane A. Edit model IDs for individual roles, or choose **Reset models** to restore defaults. Each model must be available to the corresponding provider. Model names are saved in plain text. Never enter passwords or keys. Authenticate separately with the provider's CLI. Open **Advanced settings** to see model IDs. Check paid roles and fallback settings before approval. This does not run agents.
+- **Claude Code**, **OpenCode** and **Mixed team** create a full Git project. In Desktop Preview 2, choose 1–4 work lanes, counting the main project as lane A. Edit model IDs for individual roles, or choose **Reset models** to restore defaults. Each model must be available to the corresponding provider. Model names are saved in plain text. Never enter passwords or keys. Authenticate separately with the provider's CLI. Open **Advanced settings** to see model IDs. Check paid roles and fallback settings before approval. This does not run agents.
 
 ## 4. Add tools as needed
 

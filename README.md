@@ -1,18 +1,18 @@
 # Game Creations Engine
 
-Make a game on Windows 11 x64. Play two bundled games, edit a copy in Godot, or configure an AI team to develop a Godot project.
+Make a game on Windows 11 x64. Generate a browser game from an idea, play two bundled games, edit a copy in Godot, or configure an AI team to develop a Godot project.
 
-**[Download the Windows preview](https://github.com/aaquino49/game-creations-engine/releases/tag/v1.6.0-desktop-preview.1)** · [First-run guide](START-HERE.md) · [Walk through your first game](USER-JOURNEY.md)
+**[Download the Windows preview](https://github.com/aaquino49/game-creations-engine/releases/tag/v1.6.0-desktop-preview.2)** · [First-run guide](START-HERE.md) · [Walk through your first game](USER-JOURNEY.md)
 
 Under **Assets**, choose **Game-Creations-Engine-Windows.zip**, extract all files and open **Game Creations Engine.exe**. The preview is unsigned. Check the published SHA-256 digest before running it.
 
-## Which version do you have?
+## Windows Desktop Preview 2
 
-The public **v1.6.0 Desktop Preview 1** includes the sample games, tutorial, Office demo and Godot project wizard. It goes straight from the project details to team selection. It has no built-in API key field.
+Choose **Quick** for a short brief or **Guided** for questions tailored to your game. Save a draft before connecting a model. Review the scope, team and costs before approving generation. Both sample games and local Godot project creation work without an AI account.
 
-The **graphics preview** adds **Create with AI** and **Choose graphics**. The screenshots below show this newer build. [See the Preview 1 home screen](docs/screenshots/desktop-preview-1.png) if you're using the published download. If you don't see those buttons, follow the Godot steps for Preview 1. Installing Godot does not add buttons to the launcher.
+If **Create with AI** is missing, you may be running [Preview 1](docs/screenshots/desktop-preview-1.png). Extract Preview 2 into a new folder and launch the executable there.
 
-![Graphics preview home screen with two sample games](docs/screenshots/desktop.png)
+![Preview 2 home screen with two sample games](docs/screenshots/desktop.png)
 
 ## Choose a path
 
@@ -21,13 +21,13 @@ The **graphics preview** adds **Create with AI** and **Choose graphics**. The sc
 | Explore without an account | **Play**, **Tutorial** or **Open Office demo** | Packaged app, plus a browser for the Office |
 | Edit a sample or start from scratch | **Make a copy** or **Start a blank game**, then **Local only** | Godot to edit and run the saved project |
 | Set up a Godot team | Pick a team preset in the project wizard | Git to create the project, then Python, Godot and authenticated provider CLIs for live work |
-| Generate a browser game in the graphics preview | **Create with AI** | A compatible cloud API key or a local Ollama model, plus Chrome or Edge to play |
+| Generate a browser game in Desktop Preview 2 | **Create with AI** | A compatible cloud API key or a local Ollama model, plus Chrome or Edge to play |
 
 **[Download Godot Standard for Windows](https://godotengine.org/download/windows/) separately for saved Godot projects.** We tested 4.7.2. Import `game/project.godot` in Godot and press **F5**. The packaged samples and generated browser games run without the editor.
 
 ## Plan your first build
 
-Run the current source with `python desktop.py`. Desktop Preview 1 predates these controls.
+Open **Game Creations Engine.exe** from the extracted Windows ZIP. For a source checkout, run `python desktop.py`.
 
 1. Choose **Create with AI**, **Make a copy** or **Start a blank game**. Name the game and describe what the player does.
 2. Pick **Quick** to set scope, essentials, a first playtest and exclusions. **Guided** adds genre, audience, gameplay, progression, accessibility, art and story. Godot also supports planning audio, devices and multiplayer. Leave optional fields blank to delegate them.
@@ -38,7 +38,7 @@ Try “A stranded robot explores a planet on limited battery power.” Local key
 
 ## Describe the graphics
 
-In the graphics preview, describe gameplay first. Select **Choose graphics**, pick a style, camera and motion, then optionally enter a visual description. For example, “A tiny teal fox crosses a misty pine forest. Use warm lanterns and a cream score panel with leaf icons.”
+In Desktop Preview 2, describe gameplay first. Select **Choose graphics**, pick a style, camera and motion, then optionally enter a visual description. For example, “A tiny teal fox crosses a misty pine forest. Use warm lanterns and a cream score panel with leaf icons.”
 
 Leave the description blank to generate direction from the selections.
 

@@ -1,6 +1,6 @@
 # AI Game Studio Playbook
 
-This is a historical case study of Godot team development. For current setup use [First run](../START-HERE.md). The graphics preview's [browser workflow](ai-games.md) uses a separate model pipeline.
+This is a historical case study of Godot team development. For current setup use [First run](../START-HERE.md). Desktop Preview 2's [browser workflow](ai-games.md) uses a separate model pipeline.
 
 What we learned running Grim Haven (Darkest Dungeon × XCOM, Godot 4.7, October 2026): 300+ tasks across 11 milestones (v1.0 in about 2 days, then expansions and a v2.0 graphics overhaul), built by Claude + Codex + several OpenCode models. Read this before setting up a new studio, and again whenever the team stalls.
 

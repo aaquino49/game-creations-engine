@@ -1,7 +1,11 @@
-Game Creations Engine for Windows 11 x64
+Game Creations Engine for Windows 11 x64 - Desktop Preview 2
 
 Extract the entire ZIP and open Game Creations Engine.exe. Keep the license
 notices with the application. This preview is unsigned.
+
+Quick covers scope and a first playtest. Guided adds tailored questions.
+Save draft keeps answers locally. Load it from the same creation path.
+See README.md, USER-JOURNEY.md and docs/ai-games.md for walkthroughs.
 
 Try a sample
 Choose Play under Glowline or Star Ferry. Escape returns to the launcher.
@@ -19,7 +23,7 @@ Download Godot Standard separately to edit and run your saved game.
 https://godotengine.org/download/windows/
 We tested version 4.7.2. Import game/project.godot in Godot and press F5.
 
-Browser games (only if Create with AI appears on your home screen)
+Browser games
 Choose Create with AI and describe gameplay and graphics. Connect a cloud
 provider or local Ollama model. Choose Use for all roles and a team preset.
 Select Review build and Approve and start build. Review the plan. Check the

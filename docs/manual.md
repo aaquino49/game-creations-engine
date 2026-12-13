@@ -1,6 +1,6 @@
 # Game Creations Engine operating manual
 
-This manual covers **Godot team projects**. For the graphics preview's direct API workflow, use the [browser game guide](ai-games.md). For a local copy without an orchestrator, import `game/project.godot` in Godot. You can edit that copy without starting a team.
+This manual covers **Godot team projects**. For Desktop Preview 2's direct API workflow, use the [browser game guide](ai-games.md). For a local copy without an orchestrator, import `game/project.godot` in Godot. You can edit that copy without starting a team.
 
 ### Creation and approval
 
@@ -10,10 +10,10 @@ New teams created by the wizard or `gce init` pause for kickoff review and stop 
 
 ### Desktop project choices
 
-- **Desktop Preview 1** goes from name and pitch to **Choose team**. The graphics preview adds **Choose graphics** between these steps. Pick a style, camera and motion setting and optionally enter your own visual direction. **Edit graphics** returns to the brief.
-- **Local only** creates a game folder without a Git team. The graphics preview records visual direction in the project's root `ART_GUIDE.md`.
-- **Team presets** create a Git project. The graphics preview writes the owner's direction to `project/KICKOFF.md`. At kickoff, check the resulting `project/ART_GUIDE.md` against that direction. Selecting a style does not redraw the starter.
-- **Lanes** in the graphics preview count the main checkout plus extra worktrees. Choose 1–4. Lane A works in the project, and B through D work in separate directories as needed. The browser game generator uses parallel model calls instead of Git worktrees.
+- **Desktop Preview 1** goes from name and pitch to **Choose team**. Desktop Preview 2 adds **Choose graphics** between these steps. Pick a style, camera and motion setting and optionally enter your own visual direction. **Edit graphics** returns to the brief.
+- **Local only** creates a game folder without a Git team. Desktop Preview 2 records visual direction in the project's root `ART_GUIDE.md`.
+- **Team presets** create a Git project. Desktop Preview 2 writes the owner's direction to `project/KICKOFF.md`. At kickoff, check the resulting `project/ART_GUIDE.md` against that direction. Selecting a style does not redraw the starter.
+- **Lanes** in Desktop Preview 2 count the main checkout plus extra worktrees. Choose 1–4. Lane A works in the project, and B through D work in separate directories as needed. The browser game generator uses parallel model calls instead of Git worktrees.
 - **Model IDs** for a Godot project go into `orchestrator/config.json`. Sign into the provider CLIs separately. Never paste keys into role fields. An API key saved for a browser game is separate from the CLI login.
 
 [First run](../START-HERE.md) | [Home](../README.md)

@@ -1,6 +1,6 @@
 # From a prompt to a playable browser game
 
-**Applies to the graphics preview.** Desktop Preview 1 does not include this workflow. Check the home screen for **Create with AI** before setting up a key.
+**Applies to Desktop Preview 2.** Desktop Preview 1 does not include this workflow. Check the home screen for **Create with AI** before setting up a key.
 
 Choose **Create with AI** on the desktop home screen. This flow creates a small, original, single-screen Canvas game. You need a compatible chat model and a recent browser. No Git, game editor or AI command-line client is required. The existing **Start a blank game** and **Make a copy** paths create Godot projects and use a separate team configuration.
 

@@ -1,6 +1,6 @@
 # Using the engine safely
 
-In the graphics preview, the [AI game flow](docs/ai-games.md) sends your idea, graphics brief, plans and code to selected providers. Enter secrets only in the masked key field. Optional Windows DPAPI storage is tied to your user account. Other software running under that account may also decrypt it. Keep personal details out of the visual description. Review `build.json`, `ART_GUIDE.md` and `project/KICKOFF.md` before sharing project folders. Use **Forget key** to remove a saved key from this account and revoke it at its provider if exposed. Treat generated scripts as untrusted. Review code and use a current browser when opening Play.html.
+In Desktop Preview 2, the [AI game flow](docs/ai-games.md) sends your idea, graphics brief, plans and code to selected providers. Enter secrets only in the masked key field. Optional Windows DPAPI storage is tied to your user account. Other software running under that account may also decrypt it. Keep personal details out of the visual description. Review `build.json`, `ART_GUIDE.md` and `project/KICKOFF.md` before sharing project folders. Use **Forget key** to remove a saved key from this account and revoke it at its provider if exposed. Treat generated scripts as untrusted. Review code and use a current browser when opening Play.html.
 
 The Office demo simulates activity locally. Live projects have a different risk profile. Agents execute external programs with your user's access. Some presets skip interactive permission prompts. A provider can charge for a run even if a task fails.
 

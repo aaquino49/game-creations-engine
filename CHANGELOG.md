@@ -1,8 +1,13 @@
 # Changelog
 
-## Graphics preview (unreleased)
+## 1.6.0 Desktop Preview 2 — 2026-12-13
 
-- The desktop wizard collects a required graphics brief after the gameplay idea. Choose Pixel art, Paper cutout, Neon grid or Ink sketch, then set camera and motion.
+- Choose Quick or Guided creation for browser games and Godot projects. Guided suggests a genre locally and adapts gameplay questions to your selection.
+- Save creative drafts, define a first playtest and review the brief, destination and team before approval.
+- Choose Economy, Balanced or Quality for browser games. Local only restricts browser builds to Ollama.
+- New Godot teams created with the wizard or `gce init` stop at v1 by default. The wizard also offers an earlier stop at M1.
+
+- The desktop wizard suggests visual direction from your selections and accepts optional notes after the gameplay idea. Choose Pixel art, Paper cutout, Neon grid or Ink sketch, then set camera and motion.
 - Browser builds send the brief to planning, coding and QA and keep it in `build.json`. Godot projects record it in `ART_GUIDE.md` or `project/KICKOFF.md`.
 - The home and project screens link to the separate Godot download. Browser play and bundled Windows samples need no editor.
 
@@ -13,7 +18,7 @@
 - Generate and revise a standalone browser game. Save the plan, usage and reusable team in build.json.
 - Configure work lane counts for the separate Godot team workflow.
 
-## Playable starter and tester preview (in development)
+## Playable starter and tester preview
 
 - `gce init --starter glowline --yes` installs a playable puzzle campaign with a shared daily board.
   A starter refuses nonempty folders. The CLI respects `init --project` and omits the private notification topic from its summary.

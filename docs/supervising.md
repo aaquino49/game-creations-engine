@@ -1,6 +1,6 @@
 # Supervising a running game
 
-These instructions apply to the Godot orchestrator. The browser generator in the graphics preview uses its own progress view and **Stop after current calls**. Closing the Office does not stop a live Godot team.
+These instructions apply to the Godot orchestrator. The browser generator in Desktop Preview 2 uses its own progress view and **Stop after current calls**. Closing the Office does not stop a live Godot team.
 
 The team runs without you. Two things watch it:
 

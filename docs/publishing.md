@@ -2,7 +2,7 @@
 
 ## Match the guide to the build
 
-Check the application you intend to distribute before describing it. The public Desktop Preview 1 has sample games, a tutorial, the Office demo and Godot project creation. The graphics preview adds direct AI generation, model catalogs, coding lane selection and the required graphics step. Keep those features marked as unreleased until the corresponding source and Windows app are available.
+Preview 2 includes Quick and Guided creation, draft saving, browser generation and a final review. Keep the README download link, release tag, changelog and bundled instructions in sync.
 
 | Command | Output |
 | --- | --- |
@@ -59,7 +59,7 @@ For an **existing repository**, start with a clean clone and a new branch. Copy 
 3. With Python 3.11+ run **Start Here.bat → Open Office demo**. Confirm the dashboard opens and the demo changes scenes.
 4. With Godot and Git, test **Play** and **Make a copy** with a team preset. Open the saved project and run the fast check in [First run](../START-HERE.md).
 5. Confirm those steps needed no AI authentication. Test on a second Windows account or machine before announcing broad support.
-6. For builds with **Choose graphics**, verify that blank input blocks progress. Return from the team page and confirm style, camera, motion and description persist. Check `ART_GUIDE.md` for a local copy, `project/KICKOFF.md` for a team, and `build.json` for browser output.
+6. For builds with **Choose graphics**, verify that blank input generates a default visual description. Return from the team page and confirm style, camera, motion and description persist. Check `ART_GUIDE.md` for a local copy, `project/KICKOFF.md` for a team, and `build.json` for browser output.
 7. In a graphics source checkout, run `python -m unittest tests.test_ai_game` and `python ops/test_ai_player.py` with Pillow, Playwright and Chrome installed. These use simulated responses. Record live provider testing separately. Review credentials, project data and billing before any live test.
 8. Extract the finished desktop ZIP in a fresh directory and run `& '.\Game Creations Engine.exe' --self-test` from PowerShell. Verify all SHA-256 values against the exact files to upload.
 
