@@ -16,15 +16,21 @@ class FirstRunTests(unittest.TestCase):
         files = read_files()
         for name in ("launcher.py", "Start Here.bat", "Preview Office.bat"):
             self.assertIn(name, files)
-        for name in ("README.md", "START-HERE.md", "USER-JOURNEY.md", "SECURITY.md", "docs/manual.md",
-                     "docs/feature-guide.md", "docs/publishing.md"):
+        for name in (key for key in files if key.endswith(".md")):
             for link in re.findall(r"\]\(([^)]+)\)", files[name].decode()):
-                if link.startswith(("#", "https:", "http:")):
+                if link.startswith(("https:", "http:")):
                     continue
-                target = (launcher.ROOT / name).parent / link.split("#")[0]
+                path, _, anchor = link.partition("#")
+                target = launcher.ROOT / name
+                if path:
+                    target = target.parent / path
                 key = target.resolve().relative_to(launcher.ROOT).as_posix()
                 self.assertTrue(key in files or any(f.startswith(key + "/") for f in files),
                                 (name, link))
+                if anchor and key.endswith(".md"):
+                    headings = re.findall(r"^#+ +(.+)$", files[key].decode(), re.M)
+                    ids = {re.sub(r"[^\w -]", "", h.strip().lower()).replace(" ", "-") for h in headings}
+                    self.assertIn(anchor, ids, (name, link))
 
     def test_check_only_never_installs(self):
         with patch.object(setup, "version", return_value="OK"), patch.object(

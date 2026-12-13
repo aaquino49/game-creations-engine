@@ -1,5 +1,12 @@
 # ART_GUIDE skeleton (write project/ART_GUIDE.md from this)
 
+Start with the owner's graphics brief in `project/KICKOFF.md` if present. Record the chosen style, camera and motion together with the owner's description. Preserve explicit preferences when they differ from the examples below.
+
+- **Scene** — Describe one frame that shows the player, objective and background.
+- **Readability** — Define how characters, hazards and interface elements remain distinct at play size.
+- **Motion** — Set limits on scrolling, shake, particles and transitions.
+- **Acceptance** — Name the scene and screenshot reviewers should compare against the brief. Check motion during play.
+
 One consistent style beats pretty-but-mixed. The approach that worked for Grim Haven with no image generation:
 
 - **Source**: one big CC0 pack as the backbone. Kenney's **1-Bit Pack** (16×16, ~1,000 sprites: characters, weapons, walls, props, icons, UI glyphs) recolors cleanly; other Kenney packs (UI Pack, Game Icons, Tiny Dungeon/Town, Roguelike) for gaps. Download into `asset_library/<pack>/` with the license file. Direct zip links are on each kenney.nl asset page ("Continue without donating").

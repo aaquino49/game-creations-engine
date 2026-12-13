@@ -1,5 +1,7 @@
 # Using another engine
 
+This guide covers adapting the Godot team pipeline. For a standalone Canvas game in the graphics preview, follow the [browser game guide](ai-games.md) directly. No engine port or Godot installation is needed for that path.
+
 The orchestrator is engine-agnostic except for `run_checks()` (and the Godot watchdog). Godot was chosen because everything runs headless from the command line: import, unit tests, a smoke run and screenshots, so every attempt is verified automatically. Any engine works if you can provide the same four checks as commands that exit non-zero on failure:
 
 | Check | Godot (template) | Web/TypeScript (e.g. Phaser + Vite) | Unity |

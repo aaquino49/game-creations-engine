@@ -1,5 +1,15 @@
 # Game Creations Engine operating manual
 
+This manual covers **Godot team projects**. For the graphics preview's direct API workflow, use the [browser game guide](ai-games.md). For a local copy without an orchestrator, import `game/project.godot` in Godot. You can edit that copy without starting a team.
+
+### Desktop project choices
+
+- **Desktop Preview 1** goes from name and pitch to **Choose team**. The graphics preview adds **Choose graphics** between these steps. Pick a style, camera and motion setting and enter your own visual direction. **Edit graphics** returns to the brief.
+- **Local only** creates a game folder without a Git team. The graphics preview records visual direction in the project's root `ART_GUIDE.md`.
+- **Team presets** create a Git project. The graphics preview writes the owner's direction to `project/KICKOFF.md`. At kickoff, check the resulting `project/ART_GUIDE.md` against that direction. Selecting a style does not redraw the starter.
+- **Lanes** in the graphics preview count the main checkout plus extra worktrees. Choose 1–4. Lane A works in the project, and B through D work in separate directories as needed. The browser game generator uses parallel model calls instead of Git worktrees.
+- **Model IDs** for a Godot project go into `orchestrator/config.json`. Sign into the provider CLIs separately. Never paste keys into role fields. An API key saved for a browser game is separate from the CLI login.
+
 [First run](../START-HERE.md) | [Home](../README.md)
 
 Commands below assume the optional `gce` shortcut. Without it, use `python gce.py` from the engine folder with `--project` and the path to your game. See [safety notes](../SECURITY.md) before running live teams.
@@ -51,7 +61,7 @@ Windows 11 (the batch files and process handling assume it; see [docs/other_engi
 |---|---|---|
 | Python 3.11+ | `python --version` | Standard library only |
 | Git | `git --version` | |
-| Godot 4.x | `godot --version` and `godot_console --version` | `winget install GodotEngine.GodotEngine` provides both. Agents must use `godot_console`: PowerShell doesn't wait for the GUI `godot.exe` |
+| [Godot Standard](https://godotengine.org/download/windows/) (tested on 4.7.2) | `godot --version` and `godot_console --version` | Download the editor separately. Keep both executables together on PATH. Use `godot_console` for checks. |
 | Claude Code | `claude --version` | The quarterback. Logged in to your plan |
 | Codex CLI | `codex --version` | QA + art (needs built-in image generation). Logged in to your ChatGPT plan |
 | OpenCode | `opencode --version`, `opencode models` | Coders. Paid models need the provider key configured in OpenCode |
@@ -265,6 +275,8 @@ Deeper diagnosis: everything an agent saw and produced is in `project/runs/<task
 
 ### Build a local tester preview
 
+For the complete Windows app, follow the [desktop release checklist](publishing.md). The commands below package the source and standalone Glowline.
+
 Run `python ops/package_preview.py --out C:\Releases\Preview --windows` with Godot 4.7.2 and matching
 Windows export templates. Omit `--windows` for the two source archives only. Use a dedicated destination.
 The command creates a studio source ZIP, a separate editable Glowline project and SHA-256 checksums.
@@ -295,11 +307,15 @@ The Claude skill reads everything from this folder, so there's nothing to re-ins
 
 ```
 README.md                 first run and download instructions
+START-HERE.md             installation, PATH and provider troubleshooting
+USER-JOURNEY.md           first playable edit and optional live team
+desktop.py                Windows launcher and Godot project wizard
+docs/ai-games.md          browser generation guide for builds with Create with AI
 VERSION, CHANGELOG.md     engine version history
 presets/                  teams: default.json (full team), claude-only.json, free.json
 template/                 the project skeleton scaffold.py copies ({{PLACEHOLDERS}} filled in)
   orchestrator/           orchestrator.py, supervisor.py (config.json is generated)
-  office/themes/          themed live views served by The Office at /themes/ (cartoon, robots, food, siege)
+  office/themes/          themed live views served by The Office at /themes/ (cartoon, robots, food, siege, grove, reef, moon)
   project/                PROTOCOL.md, ARCHITECTURE.md, OWNER_REQUESTS.md, decisions.md, roles/*.md
   game/                   Godot 4 scaffold: test runner, DevTools (scenarios, screenshots, failsafe), GameData, Dice
   *.bat                   start / stop / supervise / play

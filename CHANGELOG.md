@@ -1,5 +1,18 @@
 # Changelog
 
+## Graphics preview (unreleased)
+
+- The desktop wizard collects a required graphics brief after the gameplay idea. Choose Pixel art, Paper cutout, Neon grid or Ink sketch, then set camera and motion.
+- Browser builds send the brief to planning, coding and QA and keep it in `build.json`. Godot projects record it in `ART_GUIDE.md` or `project/KICKOFF.md`.
+- The home and project screens link to the separate Godot download. Browser play and bundled Windows samples need no editor.
+
+### Native AI game preview
+
+- Connect directly to a cloud provider or local Ollama. Optionally remember keys with Windows DPAPI.
+- Assign individual models, choose one to four coding lanes and approve a design before generation.
+- Generate and revise a standalone browser game. Save the plan, usage and reusable team in build.json.
+- Configure work lane counts for the separate Godot team workflow.
+
 ## Playable starter and tester preview (in development)
 
 - `gce init --starter glowline --yes` installs a playable puzzle campaign with a shared daily board.

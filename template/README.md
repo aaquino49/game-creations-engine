@@ -2,20 +2,21 @@
 
 {{PITCH}}
 
-Design: [project/GDD.md](project/GDD.md). Architecture: [project/ARCHITECTURE.md](project/ARCHITECTURE.md). Art: [project/ART_GUIDE.md](project/ART_GUIDE.md).
+Read [the architecture](project/ARCHITECTURE.md) and, if present, the brief in `project/KICKOFF.md`. The graphics wizard records your visual direction there. During planning the team prepares `project/GDD.md` and `project/ART_GUIDE.md`. Until then, see the [design template](project/GDD_TEMPLATE.md) and [art template](project/ART_GUIDE_TEMPLATE.md).
 
 ## Play
 
-- **From source:** double-click `play.bat` (runs `builds/{{EXE_NAME}}.exe` if it exists, otherwise `godot --path game`). Needs Godot 4 on PATH.
+- [Download Godot Standard for Windows](https://godotengine.org/download/windows/) to edit the project. We tested 4.7.2. Import `game/project.godot` and press F5 to run your current changes.
+- Double-click `play.bat` to run `builds/{{EXE_NAME}}.exe` if present. Otherwise it runs `godot --path game`, which requires Godot on PATH.
 - **Windows build** (from the release milestone): `builds/{{EXE_NAME}}.exe`.
 
 ## The AI team
 
-Built by an autonomous team driven by `orchestrator/orchestrator.py` (plain Python, no AI):
+The Python orchestrator assigns the roles below. Review `orchestrator/config.json` and authenticate the provider CLIs before starting. Agents may execute commands and incur charges.
 
 {{TEAM_TABLE}}
 
-Each task goes **work → automatic checks (import, tests, smoke, screenshot) → QA → Claude review → commit**, up to 3 attempts, in several parallel lanes (lane A in this folder, the others in git worktrees). Planning runs in the background. `orchestrator/supervisor.py` relaunches a dead orchestrator and calls a headless AI fixer when the team stalls.
+Each task goes **work → automatic checks (import, tests, smoke, screenshot) → QA → review → commit**, up to 3 attempts, in the configured work lanes (lane A in this folder, the others in git worktrees). Planning runs in the background. `orchestrator/supervisor.py` relaunches a dead orchestrator and calls a headless AI fixer when the team stalls.
 
 ## Running it
 

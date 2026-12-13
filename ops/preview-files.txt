@@ -4,6 +4,7 @@ CHANGELOG.md
 desktop.py
 desktop_check.py
 desktop_core.py
+docs/ai-games.md
 docs/art_guide_template.md
 docs/briefs.md
 docs/feature-guide.md
@@ -13,14 +14,18 @@ docs/manual.md
 docs/other_engines.md
 docs/PLAYBOOK.md
 docs/publishing.md
+docs/screenshots/ai-team.png
+docs/screenshots/desktop-preview-1.png
 docs/screenshots/desktop.png
 docs/screenshots/glowline.png
+docs/screenshots/graphics.png
 docs/screenshots/starferry.png
 docs/screenshots/themes-cartoon.png
 docs/screenshots/themes-food.png
 docs/screenshots/themes-robots.png
 docs/screenshots/themes-siege.png
 docs/supervising.md
+docs/windows-start.txt
 gce.py
 launcher.py
 LICENSE

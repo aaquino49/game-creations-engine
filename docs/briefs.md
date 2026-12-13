@@ -1,5 +1,7 @@
 # Writing briefs and the first backlog
 
+For visual tasks, quote the relevant requirement from the owner's graphics brief or `project/ART_GUIDE.md`. Specify the camera, movement and one visible pass condition. Review a screenshot for appearance and play the scene to verify motion.
+
 The coders are often fast, cheap, mid-tier models. They follow sharp briefs well and struggle with vague goals, big scope, cross-cutting refactors and guessing at APIs. **The brief is the main lever on quality.** Claude writes the M1 briefs during setup; afterwards the quarterback writes them during PLAN steps (its role guide carries the same rules).
 
 ## Every code brief has

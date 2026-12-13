@@ -1,5 +1,7 @@
 # Supervising a running game
 
+These instructions apply to the Godot orchestrator. The browser generator in the graphics preview uses its own progress view and **Stop after current calls**. Closing the Office does not stop a live Godot team.
+
 The team runs without you. Two things watch it:
 
 1. **`supervisor.py`** (launched by `supervise.bat`). Plain Python, runs every 2 minutes, no chat window needed. It relaunches a dead orchestrator, notices stalls (no progress for `supervisor.stall_minutes`, a lane idle for `lane_idle_minutes` while work is ready), sends a phone alert, and calls a headless "fixer" agent (`supervisor.agents`, e.g. claude → codex → a paid agent) with `project/roles/supervisor.md` as its guide.

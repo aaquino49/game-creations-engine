@@ -1,5 +1,7 @@
 # Glowline
 
+The packaged Windows sample runs without an editor. To change your own copy, [download Godot Standard](https://godotengine.org/download/windows/) separately, import `game/project.godot` and press F5. A visual brief from the graphics wizard describes future changes. Saving a copy keeps the original art.
+
 A single-player puzzle game for Godot 4.7. Restore twelve mountain valleys by connecting every node to the gold star. There is no timer. A glowing line carries power, and a hollow circle is unlit.
 
 - Click a tile or tap it to rotate clockwise. Right-click to rotate back.

@@ -1,5 +1,7 @@
 # GDD skeleton (write project/GDD.md from this)
 
+Summarize the player's goal separately from the graphics brief. Record the camera, silhouettes, motion constraints and interface cues that affect gameplay. Refer to the art guide for palette and production details. Use the owner's kickoff notes if present.
+
 The GDD is the team's source of truth, and the coders are mid-tier models: write **concrete numbers, formulas, tables and worked examples**, not intentions. Grim Haven's GDD was ~350 lines; aim for 250–450. Only Claude edits it (changes logged in `decisions.md`).
 
 ```markdown

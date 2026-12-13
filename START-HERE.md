@@ -6,6 +6,12 @@
 
 **GitHub source** • Extract the full Code ZIP, install Python 3.11+ with Tcl/Tk and open Start Here.bat. Run `py -3 desktop.py` from PowerShell for diagnostics, or `py -3 launcher.py` for the classic text menu without Tk. The source version needs Godot to play the samples.
 
+**Check your version.** The [public Desktop Preview 1](https://github.com/aaquino49/game-creations-engine/releases/tag/v1.6.0-desktop-preview.1) supports Godot projects and the Office demo. If the home screen has no **Create with AI**, skip to [the sample games](#2-try-the-three-starting-points). Only builds with the graphics wizard ask for a visual description.
+
+## Create a browser game with an API key (graphics preview)
+
+Use **Create with AI** for direct API access or local Ollama. The [AI game walkthrough](docs/ai-games.md) explains model IDs, role assignments, lane count, optional encrypted storage and costs. The instructions for Godot teams below apply to a separate workflow.
+
 ## 2. Try the three starting points
 
 - **Tutorial** lets you rotate the vertical tiles until every tile glows, then guides you to a local copy of Glowline.
@@ -14,10 +20,12 @@
 
 ## 3. Create a game
 
-Select **Make a copy** below a sample or **Start a blank game**. Choose a new name and an existing parent folder. Select **Choose team**. The wizard never replaces an existing folder.
+Select **Make a copy** below a sample or **Start a blank game**. Choose a new name and an existing parent folder. In Preview 1, select **Choose team**. In the graphics preview, select **Choose graphics** first. Pick a style, camera and motion and write 1–1,200 characters about colors, scenery, characters or interface details. Whitespace alone keeps **Choose team** disabled. Use **Edit graphics** to revise your choices. Local projects save the brief in `ART_GUIDE.md` and teams save it in `project/KICKOFF.md`. The starter artwork stays unchanged until edited.
 
-- **Local only** saves the game and license without a team. No Git is needed. Import the new game/project.godot in Godot, then press F5. In Star Ferry, try changing TARGET in game/scripts/ui/title_screen.gd. In Glowline, edit game/scripts/glow_board.gd. The blank template has a title screen ready for your gameplay.
-- **Claude Code**, **OpenCode** and **Mixed team** create a full Git project. Edit model IDs for individual roles, or choose **Reset models** to restore defaults. Each model must be available to the corresponding provider. Model names are saved in plain text. Never enter passwords or keys. Authenticate separately with the provider's CLI. Click **Create project** to save. This does not run agents.
+**Download [Godot Standard](https://godotengine.org/download/windows/) separately to run or edit a saved Godot project.** The desktop browser game flow does not require Godot. If your chosen project folder already exists, use a new name.
+
+- **Local only** saves the game and license without a team. No Git is needed. Import the new game/project.godot in Godot, then press F5. In Star Ferry, try [changing the ship color](USER-JOURNEY.md#3-make-one-visible-change). In Glowline, edit game/scripts/glow_board.gd. The blank template has a title screen ready for your gameplay.
+- **Claude Code**, **OpenCode** and **Mixed team** create a full Git project. In the graphics preview, choose 1–4 work lanes, counting the main project as lane A. Edit model IDs for individual roles, or choose **Reset models** to restore defaults. Each model must be available to the corresponding provider. Model names are saved in plain text. Never enter passwords or keys. Authenticate separately with the provider's CLI. Click **Create project** to save. This does not run agents.
 
 ## 4. Add tools as needed
 

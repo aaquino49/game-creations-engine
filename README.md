@@ -1,31 +1,42 @@
 # Game Creations Engine
 
-A Windows toolkit for building Godot games. Start with a playable puzzle game, create a project from a blank template, or watch a simulated development team in a browser. Optional AI agents can plan tasks, edit files and run tests while you review the work in the Office.
+Make a game on Windows 11 x64. Play two bundled games, edit a copy in Godot, or configure an AI team to develop a Godot project.
 
-## Windows 11 • Start here
+**[Download the Windows preview](https://github.com/aaquino49/game-creations-engine/releases/tag/v1.6.0-desktop-preview.1)** · [First-run guide](START-HERE.md) · [Walk through your first game](USER-JOURNEY.md)
 
-**New here?** [Follow the user journey](USER-JOURNEY.md) to play a sample, make your first change, and decide whether to set up an AI team.
+Under **Assets**, choose **Game-Creations-Engine-Windows.zip**, extract all files and open **Game Creations Engine.exe**. The preview is unsigned. Check the published SHA-256 digest before running it.
 
-**For the easiest first run**, look under GitHub **Releases** for **Game-Creations-Engine-Windows.zip**. Extract the ZIP, then open **Game Creations Engine.exe**. Choose **Tutorial** to light a path, **Play** to try either game, or **Make a copy → Local only** to create your own project.
+## Which version do you have?
 
-The packaged app includes both playable games and the Office simulator. No installation, AI login, Python, Git or Godot is needed for these activities. The preview executable is unsigned. Download only from a trusted release and check its published hash.
+The public **v1.6.0 Desktop Preview 1** includes the sample games, tutorial, Office demo and Godot project wizard. It goes straight from the project details to team selection. It has no built-in API key field.
 
-![Desktop launcher with Glowline and Star Ferry](docs/screenshots/desktop.png)
+The **graphics preview** adds **Create with AI** and **Choose graphics**. The screenshots below show this newer build. [See the Preview 1 home screen](docs/screenshots/desktop-preview-1.png) if you're using the published download. If you don't see those buttons, follow the Godot steps for Preview 1. Installing Godot does not add buttons to the launcher.
+
+![Graphics preview home screen with two sample games](docs/screenshots/desktop.png)
+
+## Choose a path
+
+| Goal | Start here | What you need |
+| --- | --- | --- |
+| Explore without an account | **Play**, **Tutorial** or **Open Office demo** | Packaged app, plus a browser for the Office |
+| Edit a sample or start from scratch | **Make a copy** or **Start a blank game**, then **Local only** | Godot to edit and run the saved project |
+| Set up a Godot team | Pick a team preset in the project wizard | Git to create the project, then Python, Godot and authenticated provider CLIs for live work |
+| Generate a browser game in the graphics preview | **Create with AI** | A compatible cloud API key or a local Ollama model, plus Chrome or Edge to play |
+
+**[Download Godot Standard for Windows](https://godotengine.org/download/windows/) separately for saved Godot projects.** We tested 4.7.2. Import `game/project.godot` in Godot and press **F5**. The packaged samples and generated browser games run without the editor.
+
+## Describe the graphics
+
+In the graphics preview, describe gameplay first. Select **Choose graphics**, pick a style, camera and motion, then enter a visual description. For example, “A tiny teal fox crosses a misty pine forest. Use warm lanterns and a cream score panel with leaf icons.”
+
+![Four style cards and the required visual description](docs/screenshots/graphics.png)
+
+- **Browser game** — Every model receives the brief. Assign providers and models to the planner, one to four coding lanes and QA. Review the plan, generate the game and open `Play.html`. See [the AI game guide](docs/ai-games.md).
+- **Godot project** — The wizard saves your direction in `ART_GUIDE.md` for local copies or `project/KICKOFF.md` for teams. A copied starter keeps its artwork until you or your team change it.
 
 ## Running the source download
 
-If there is no release yet, choose **Code → Download ZIP**, then **Extract All**. Install [Python 3.11+ for Windows](https://www.python.org/downloads/windows/) with Tcl/Tk and the launcher or PATH option enabled. Open **Start Here.bat**. You can also run `python desktop.py` from the extracted folder.
-
-| Goal | What you need |
-| --- | --- |
-| Try the tutorial or create a local project | Desktop app or Python with Tk |
-| Explore the Office demo | A browser |
-| Play either game | Packaged app, or Godot 4.7.2 in source mode |
-| Edit a local game | Godot 4.7.2 |
-| Create a project with provider settings | Git for Windows |
-| Run live agents | Git, Godot, Python and configured provider CLIs |
-
-Open **Tools** for automatic PATH detection and provider setup links. **Found** means the program is on PATH. Verify versions and account access before running a team.
+Choose **Code → Download ZIP** for the source of the selected branch. Extract all files, install [Python 3.11+ with Tcl/Tk](https://www.python.org/downloads/windows/) and run **Start Here.bat**. Source mode needs Godot to play the samples. See [setup and troubleshooting](START-HERE.md) for the PATH checks.
 
 **Star Ferry** is a five-lane arcade game. Collect gold stars, avoid pink storms and deliver your cargo. [Controls and source guide](starters/starferry/STARFERRY.md)
 
@@ -35,7 +46,7 @@ Open **Tools** for automatic PATH detection and provider setup links. **Found** 
 
 ![Glowline puzzle in the Windows build](docs/screenshots/glowline.png)
 
-## Run from PowerShell
+## Run the Godot team tools from PowerShell
 
 Open PowerShell in the extracted folder. Run one command at a time. You can substitute `py -3` for `python`.
 
@@ -44,7 +55,7 @@ python launcher.py check
 python launcher.py demo
 ```
 
-To make a permanent copy, use a new folder outside the engine. The following commands need Git and Godot on PATH.
+To make a permanent Godot team project from the command line, use a new folder outside the engine. The graphics form is part of the desktop wizard. The CLI accepts a longer written brief through `--brief`. The following commands need Git and Godot on PATH.
 
 ```powershell
 python gce.py init "C:\Games\MyGlowline" --starter glowline --yes
@@ -59,7 +70,7 @@ python gce.py play --project "C:\Games\MyGlowline"
 - [Feature guide](docs/feature-guide.md) covers testing and release review.
 - [Publishing guide](docs/publishing.md) explains how to prepare a clean GitHub repository and release downloads.
 
-**Before starting live agents**, read [the safety notes](SECURITY.md). Some presets permit unattended commands. Agents can change files and incur charges. The wizard saves model selections to the new team project. It never starts live agents or requests API keys.
+**Before starting live agents**, read [the safety notes](SECURITY.md). Some presets permit unattended commands. Agents can change files and incur charges. The wizard saves model selections to the new team project. The Godot team wizard does not start agents. The separate browser game flow can incur charges as soon as you test a connection or start generation.
 
 ## License
 

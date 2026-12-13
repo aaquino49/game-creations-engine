@@ -1,5 +1,7 @@
 # Setup interview
 
+This interview is for Godot teams. In projects created with the graphics wizard, read the owner's brief in `project/KICKOFF.md` first. Reuse the stated choices and ask only about missing details.
+
 Ask with the AskUserQuestion tool, at most 4 questions per call, 2–3 rounds. Put your recommended option first with "(Recommended)". Tailor the options to the pitch: these are the questions that mattered for Grim Haven, generalized. Skip anything the user already answered.
 
 ## Round 1: the game
@@ -15,6 +17,10 @@ Ask with the AskUserQuestion tool, at most 4 questions per call, 2–3 rounds. P
    Pacing targets and Decision ladder sections. Zombie Siege needed 4 owner pacing calls, and 3 of them would have
    been covered by such a ladder.
 
+### Agree on the look
+
+Ask what the player should notice first. Capture the reference style, camera, movement, character silhouette, palette, environment and interface. For example, “A side-view fox with a white tail against dark pines. Keep the camera still and show health with three cream leaves.” Record one visible acceptance check for the first playable scene. Treat the choice of art source as a separate production decision.
+
 ## Round 2: the team and pipeline
 
 1. **Which models do what.** Defaults that worked: Claude quarterback; Codex QA + art; coders = the user's choice (a strong subscription model like Codex GPT-6-Luna is most reliable; free OpenCode models are fine as coders only with a fallback chain).
@@ -25,12 +31,11 @@ Ask with the AskUserQuestion tool, at most 4 questions per call, 2–3 rounds. P
 
 ## Round 3: scope details (only what the GDD needs)
 
-E.g. character/class structure, the base or meta layer, the pressure mechanic (doom clock, upkeep), multiplayer (usually no), engine (default Godot 4 + GDScript; see `other_engines.md` otherwise), lanes (default 3).
+E.g. character/class structure, the base or meta layer, the pressure mechanic (doom clock, upkeep), multiplayer (usually no), engine (default Godot 4 + GDScript; see `other_engines.md` otherwise), lane count (use the preset or the owner's selection).
 
-## Before scaffolding, check
+## Setup checks
 
-- `gce preflight --project <dir> --notify-test` after `gce init`: fallback rules per step, alert and reply topics,
-  Codex capacity, and a test decision on the owner's phone (they tap a button; it must arrive).
+- After project creation, run `gce preflight --project <dir>`. Add `--notify-test` only if the owner wants a test notification sent.
 - The engine itself is current: run `python ops/test_orchestrator.py` (e2e) after any engine change, *before* the
   project starts. Machinery fixes belong between projects.
 

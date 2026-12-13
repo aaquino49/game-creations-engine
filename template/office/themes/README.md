@@ -1,8 +1,8 @@
 # Office themes (served by The Office at `/themes/`)
 
-Themed live views of the same team The Office shows: **Original office**, **Cartoon office**, **Robot office**, **Food office** and **Zombie siege**. They share one floor plan, one roster and one milestone whiteboard; only the renderer changes.
+The Office offers Classic, Cartoon, Robot, Food, Mushroom Grove, Deep Sea Lab, Moonbase Cats and Zombie Siege. Changing a Studio floor changes the view of the team. It has no effect on the game's graphics brief, artwork or camera.
 
-The Office serves this page itself: open the **Themes** button in the header, or go directly to `/themes/?view=...` with `cartoon`, `robots`, `food`, `siege` (or `original`, which goes back to the Office). `?view=` deep-links and persists the choice in local storage. The views are read-only: they poll `/api/state` and render it, and never write to the project.
+The Office serves this page itself: open the **Themes** button in the header, or go directly to `/themes/?view=...` with `cartoon`, `robots`, `food`, `grove`, `reef`, `moon`, `siege` (or `original`, which goes back to the Office). `?view=` deep-links and persists the choice in local storage. The views are read-only: they poll `/api/state` and render it, and never write to the project.
 
 ## Live adapter (`live.js`)
 
