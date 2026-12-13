@@ -35,20 +35,30 @@ def agents_from(arg: str) -> dict:
 def probe(name: str, agent: dict, cwd: str) -> tuple[str, str]:
     cmd = [("Reply with exactly: OK" if c == "{prompt}" else c) for c in agent["cmd"] if c != "{images}"]
     exe = shutil.which(cmd[0]) or cmd[0]
+    # Popen + whole-tree kill: subprocess.run(timeout=) only kills the direct child, and on Windows OpenCode's
+    # grandchildren keep the pipes open, so a hung model blocked the probe for 27+ minutes (Gambit, 2026-12-03).
+    proc = subprocess.Popen([exe] + cmd[1:], cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     try:
-        r = subprocess.run([exe] + cmd[1:], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=150)
-        out = r.stdout + r.stderr
-    except subprocess.TimeoutExpired as e:
-        out = (e.stdout or "") if isinstance(e.stdout, str) else ""
-        return name, "TIMEOUT" + (" (rate-limited?)" if LIMIT.search(out) else "")
+        out, _ = proc.communicate(timeout=150)
+    except subprocess.TimeoutExpired:
+        if sys.platform == "win32":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+        else:
+            proc.kill()
+        try:
+            out, _ = proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            out = ""
+        return name, "TIMEOUT" + (" (rate-limited?)" if LIMIT.search(out or "") else "")
+    out = out or ""
     if GONE.search(out):
         return name, "MODEL GONE"
     if LIMIT.search(out[-3000:]):
         return name, "RATE-LIMITED"
     if DOWN.search(out[-3000:]):
         return name, "PROVIDER DOWN"
-    return name, "OK" if "OK" in out[-600:] else f"FAILED (rc={r.returncode})"
+    return name, "OK" if "OK" in out[-600:] else f"FAILED (rc={proc.returncode})"
 
 
 def main() -> int:

@@ -917,7 +917,11 @@ def build_notes(root: Path) -> dict:
     docs = []
     for name, rel in (("decisions", "project/decisions.md"),
                       ("assumptions", "project/assumptions.md"),
-                      ("PM notes", "project/PM_NOTES.md")):
+                      ("PM notes", "project/PM_NOTES.md"),
+                      ("kickoff", "project/KICKOFF.md"),
+                      ("GDD", "project/GDD.md"),
+                      ("art guide", "project/ART_GUIDE.md"),
+                      ("architecture", "project/ARCHITECTURE.md")):
         p = root / rel
         try:
             mt = dt.datetime.fromtimestamp(p.stat().st_mtime).strftime(TIME_FMT) if p.is_file() else ""

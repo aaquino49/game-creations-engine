@@ -37,3 +37,11 @@ project/RESTART
 
 # Owner-only settings (ntfy topic): anyone who knows the topic can read and send alerts
 orchestrator/config.local.json
+
+# The Office runtime record (port/token): per machine, not versioned
+project/.gce/
+project/.known_limits.json
+# Owner decision inbox (gce decide) and digest bookkeeping
+project/answers/
+project/.digest_state.json
+project/decisions_open.tmp

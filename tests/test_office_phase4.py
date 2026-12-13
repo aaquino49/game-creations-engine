@@ -502,7 +502,9 @@ class LimitsSpend(OfficeCase):
     def test_spend_cap_line(self):
         self.start(manage=False)
         agents = {"coder_1": {"account": "acct-1"}, "coder_2": {"account": "acct-2"}}
-        events = ["2026-10-18 12:00:00  SPEND CAP coder_1 $5.12 >= $5.00 today - parked until 00:00"]
+        # A limit only counts while "until" is in the future, so stamp the line a minute ago (not a fixed date).
+        stamp = (dt.datetime.now() - dt.timedelta(minutes=1)).strftime("%Y-%m-%d %H:%M:%S")
+        events = [f"{stamp}  SPEND CAP coder_1 $5.12 >= $5.00 today - parked until 23:59"]
         out = fx.server.limits(events, agents)
         self.assertIn("coder_1", out)
         self.assertEqual(out["coder_1"]["state"], "limited")

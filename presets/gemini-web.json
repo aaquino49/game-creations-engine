@@ -1,0 +1,27 @@
+{
+  "_about": "Pocket Pals lineup (2026-10-24): Claude plans/reviews, Codex does QA + image-generated art, Gemini 3.8 Flash High (Antigravity CLI `agy`) codes in every lane, paid Muse Spark 1.3 contributor (OpenCode) covers when Gemini is out of capacity. Art has no fallback (needs image generation).",
+  "roles": {"quarterback": "quarterback", "qa": "qa_lead"},
+  "accounts": {
+    "anthropic": "Anthropic subscription",
+    "openai": "OpenAI subscription",
+    "google": "Google Antigravity (Gemini)",
+    "meta_api": "Meta API (pay-per-use)"
+  },
+  "agents": {
+    "quarterback": {"kind": "claude", "model": "claude-opus-5-5", "account": "anthropic"},
+    "qa_lead": {"kind": "codex", "model": "gpt-6.1-sol", "account": "openai"},
+    "coder_1": {"kind": "agy", "model": "gemini-3.8-flash-high", "account": "google"},
+    "coder_muse": {"kind": "opencode", "model": "meta/muse-spark-1.3-contributor", "account": "meta_api"}
+  },
+  "coders": ["coder_1"],
+  "paid": ["coder_muse"],
+  "lanes": 3,
+  "fallback": {
+    "coder_1:*": ["coder_muse"],
+    "coder_muse:*": ["coder_1"],
+    "qa_lead:qa": ["coder_1", "coder_muse"],
+    "qa_lead:work-qa": ["coder_1", "coder_muse"],
+    "qa_lead:work-asset": [],
+    "quarterback:*": ["qa_lead", "coder_muse"]
+  }
+}

@@ -20,6 +20,12 @@ The coders are often fast, cheap, mid-tier models. They follow sharp briefs well
 - Spread independent work across folders/files so 3 lanes stay busy. Data tables (`classes.json`, balance) are `claude` design tasks that unblock many code tasks: queue them early.
 - Each milestone ends with a Codex QA playtest task (type `qa`) and, for release milestones, an export task.
 - Small low-risk tasks: `"skip_qa": true` or a title starting with "Polish:", "Cleanup:" or "Chore:".
+- **One concern per task.** Five audit findings are five tasks (or one per file), not one task with five parts.
+- **Run budgets from the start.** Bot, balance, soak and pacing tasks state their budget in the first brief: e.g.
+  "at most 10 seeds × 4 difficulties, 40 min of simulation; report what you have when it runs out". Measurements
+  of an hour or more of simulated play go in their own task. (The orchestrator adds a default budget and a longer
+  time limit when a measurement brief names none.) Never add a budget mid-attempt: QA then fails the attempt.
+- **Bot before balance.** "The bot wins competently" is its own task, and every pacing or balance task depends on it.
 
 ## The first backlog (setup)
 

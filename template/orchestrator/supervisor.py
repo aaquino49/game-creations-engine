@@ -13,6 +13,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -41,12 +42,15 @@ def scfg() -> dict:
 
 
 def alert(title: str, msg: str, priority: str = "high") -> None:
-    topic = (config().get("notify") or {}).get("ntfy_topic")
+    ncfg = config().get("notify") or {}
+    topic = ncfg.get("ntfy_topic")
     if not topic:
         return
+    server = str(ncfg.get("server") or "https://ntfy.sh").rstrip("/")
+    auth = {"Authorization": f"Bearer {ncfg['token']}"} if ncfg.get("token") else {}
     try:
-        req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode(), method="POST",
-                                     headers={"Title": title, "Priority": priority, "Tags": "skull"})
+        req = urllib.request.Request(f"{server}/{topic}", data=msg.encode(), method="POST",
+                                     headers={"Title": title, "Priority": priority, "Tags": "skull", **auth})
         urllib.request.urlopen(req, timeout=20).read()
     except Exception:  # noqa: BLE001
         pass
@@ -77,8 +81,10 @@ def project_complete() -> bool:
 
 LINE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})  (.*)$")
 PROGRESS_RE = re.compile(r"T-\d+ a\d+ (WORK|CHECKS|QA|REVIEW)\b|^DONE T-|^PLAN done|^LANE B merged|^MILESTONE|"
-                         r"^ORCHESTRATOR START")
-WAITING_RE = re.compile(r"^SLEEP |^STOP requested|waiting for .* usage limit")
+                         r"^ORCHESTRATOR START|^KICKOFF approved")
+# Waiting on the owner or a limit is not a stall (the kickoff review can take hours).
+WAITING_RE = re.compile(r"^SLEEP |^STOP requested|waiting for .* usage limit|^KICKOFF plan done|^DEFER |^DECISION D-\d+ asked")
+DEFER_RE = re.compile(r"^DEFER T-\d+ \(([\w-]+)/(\w+)\): .* until (?:~(\d\d):(\d\d))?")
 
 
 def recent_events(max_lines: int = 400) -> list[tuple[dt.datetime, str]]:
@@ -97,15 +103,40 @@ def recent_events(max_lines: int = 400) -> list[tuple[dt.datetime, str]]:
     return out
 
 
-def ready_independent_tasks() -> int:
-    """Ready code/asset tasks whose dependencies are finished (lane B could take them)."""
+def deferred_kinds(now: dt.datetime, ev: list) -> set[tuple[str, str]]:
+    """(owner, type) pairs the orchestrator deferred because no agent can do that work yet (DEFER events whose
+    "until ~HH:MM" is still ahead; a benched-agent deferral counts for an hour). Lanes rightly leave those tasks."""
+    out = set()
+    for t, m in ev:
+        d = DEFER_RE.match(m)
+        if not d:
+            continue
+        if d.group(3):
+            until = t.replace(hour=int(d.group(3)), minute=int(d.group(4)), second=0)
+            if until < t:
+                until += dt.timedelta(days=1)
+        else:
+            until = t + dt.timedelta(hours=1)
+        if until > now:
+            out.add((d.group(1), d.group(2)))
+    return out
+
+
+def ready_independent_tasks(skip: set[tuple[str, str]] = frozenset(), lane: str = "B") -> int:
+    """Ready code/asset tasks this idle lane can take, excluding file conflicts and deferred kinds."""
+    # Reuse the scheduler's file/brief rules so expected serialization does not summon a fixer.
+    if __package__:
+        from .orchestrator import lane_b_ok, overlaps_others
+    else:
+        from orchestrator import lane_b_ok, overlaps_others
     try:
         board = json.loads(BOARD.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return 0
     finished = {t["id"] for t in board["tasks"] if t["status"] in ("done", "dropped")}
     return sum(1 for t in board["tasks"] if t["status"] == "ready" and t["type"] in ("code", "asset")
-               and all(d in finished for d in t.get("depends_on", [])))
+               and lane_b_ok(t) and not overlaps_others(board, t, lane)
+               and (t["owner"], t["type"]) not in skip and all(d in finished for d in t.get("depends_on", [])))
 
 
 _lane_b_idle_since: dt.datetime | None = None
@@ -135,14 +166,23 @@ def find_stall(now: dt.datetime | None = None, ev: list | None = None) -> str | 
     if sum(1 for m in window if m.startswith("ORCHESTRATOR ERROR")) >= 2:
         return "repeated ORCHESTRATOR ERROR in the last 30 min"
     try:
-        lane_b_idle = re.search(r"\*\*Lane [B-Z]:\*\* idle", STATUS.read_text(encoding="utf-8")) is not None
+        idle_lanes = re.findall(r"\*\*Lane ([B-Z]):\*\* idle", STATUS.read_text(encoding="utf-8"))
     except OSError:
-        lane_b_idle = False
-    if lane_b_idle and ready_independent_tasks() > 0:
+        idle_lanes = []
+    # Lanes stay idle on purpose while the kickoff plan waits for the owner's review (gce go).
+    try:
+        kickoff_waiting = json.loads(BOARD.read_text(encoding="utf-8")).get("kickoff") == "waiting"
+    except (OSError, ValueError):
+        kickoff_waiting = False
+    skip = deferred_kinds(now, ev)
+    candidates = [(lane, ready_independent_tasks(skip, lane)) for lane in idle_lanes] if not kickoff_waiting else []
+    available = next(((lane, count) for lane, count in candidates if count), None)
+    if available:
         _lane_b_idle_since = _lane_b_idle_since or now
         if now - _lane_b_idle_since > dt.timedelta(minutes=c["lane_idle_minutes"]):
-            return (f"lane B idle for {int((now - _lane_b_idle_since).total_seconds() // 60)} min while "
-                    f"{ready_independent_tasks()} ready code/asset task(s) have their dependencies done")
+            lane, count = available
+            return (f"lane {lane} idle for {int((now - _lane_b_idle_since).total_seconds() // 60)} min while "
+                    f"{count} independent ready code/asset task(s) can start")
     else:
         _lane_b_idle_since = None
     return None
@@ -218,9 +258,29 @@ def check_fixer() -> None:
 
 # ----------------------------------------------------------------------------- main loop
 
+def code_changed(started_mtime: float) -> bool:
+    try:
+        return Path(__file__).stat().st_mtime != started_mtime
+    except OSError:
+        return False
+
+
+def relaunch_self() -> None:
+    """Start a fresh copy of this script (so a committed supervisor fix takes effect) and let this one exit."""
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen([sys.executable, str(Path(__file__).resolve())], cwd=str(ROOT), creationflags=flags,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def main() -> None:
     misses = 0
+    started_mtime = Path(__file__).stat().st_mtime
     while True:
+        if _fixer["proc"] is None and code_changed(started_mtime):
+            # The supervisor used to run its start-up code for days: fixes to its own checks never took effect.
+            log_event("SUPERVISOR reloading (supervisor.py changed)")
+            relaunch_self()
+            break
         if project_complete():
             alert("{{GAME_NAME}}: finished!", "The final milestone is complete and the team has stopped. Play builds/{{EXE_NAME}}.exe.")
             break

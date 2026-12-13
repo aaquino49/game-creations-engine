@@ -1,0 +1,31 @@
+{
+  "office_only": true,
+  "files": {
+    "office/assets/DepartureMono-Regular.woff2": "a03f38ed167c629fb10a2db2a4381752a49468bba9cd40fea50a92b5680d8637",
+    "office/assets/LICENSE-DepartureMono-OFL.txt": "b65e42750f3cb65437a97f4dfd781c58f199259949db2341012be60e32500e83",
+    "office/assets/LICENSE-PixelOffice-2dPig.txt": "047e4410311f7dda2fa18559bf8fd7441a919159f170f41b0bfb0ecef0fcf9dd",
+    "office/assets/desk.png": "f19bd2a694d9e680fbee75cff6c1b35c845253e94a08ea9d356f5370c43b8a60",
+    "office/assets/office.png": "e2bd0027cf2a531469a0851a7d1f46b7adfb5a6f1fcdb0abf38ff3a18e2f0206",
+    "office/demo.py": "bb124fcb9006f1f0852c49c15f8b1115700c491edb510393b46766c6eb05b56b",
+    "office/index.html": "f9e3e972ceca299e2e33653f5073c97c13ac18c2327df55f480481936d05fb54",
+    "office/layout.js": "bbd6ecb0e4dc4e58b50b92a28192e2786811a70c370376b924b23ff5f64a0cca",
+    "office/office.css": "224d17c5ee5c78de5bd191593245313b2a2d3b7e70d70dcea1db9703ea6d6cb6",
+    "office/office.js": "220b1076114d5f7d300178a3cbf8e1da36e4e40a0336787d901cb3fdeaef6452",
+    "office/server.py": "17fc217c042dbf636b1aef0f1711bcfb8f943b62fcec07686f6b9a06cc800d53",
+    "office/stats.py": "ef1252cb01242b2db1d6897aa3b9d8722897ae81435c91b4a71bbc0039df538e",
+    "office/themes/README.md": "67711261d67962e51ba3f2c05a402d6a4b2743230dd66c8983ab9e33018070a8",
+    "office/themes/app.js": "a559a96757ed1760341818e5a554fe4692503851674b57b4e72442aeb48357fc",
+    "office/themes/audio.js": "195ea75e66d1fe92875bc445574f43c46b4a62887878ea6f60a0656fd3ce759c",
+    "office/themes/cartoon.js": "84309ba8b5f5dfcf58af97d274300900995d718f4f9747bb41ab80856e4bdc91",
+    "office/themes/combat.js": "7323cda0f11988cdb8c4208a1b964c85a12092ac4b98a92a26f6774d64d6b85a",
+    "office/themes/engine.js": "31480162cc29771173eec92aa666d4f6d1a294860cf154fcb4fbae0b28620130",
+    "office/themes/food.js": "6cbe4906608f7a4da2e91c73ea12820fc91ce04596d0500082dfc6136b3bebd3",
+    "office/themes/index.html": "d2946201381b22af58571fb68e45ea8d320eb0eaff31b8f76fa5e1fd9a9a3f6b",
+    "office/themes/live.js": "39512717594aeb188ce9b33383bf5fcdbe23aae9bf08714d665c2fde5f3863d7",
+    "office/themes/package.json": "5a065fe7d8eab2a582f428e11c2ea63aaf70607a54f69cfd5c711b5c53d91b32",
+    "office/themes/robots.js": "8df74d98112b2c7b033c04db7b710dd5ca492217019b4e68e0e4a55cc6453d68",
+    "office/themes/scene.js": "0fd57c953d9a759236c92d07cb2a90dc9c07fe7fac32cceea232fd8428ae77f7",
+    "office/themes/styles.css": "bd54f3a5c45ea8365386a92b464b88e35066846eaec6df53d5184398c435bd11",
+    "office/themes/themes.js": "417a35568dd13b6639bb745dd21d738a6913cd32fa6556556d38a45583e83bf0"
+  }
+}

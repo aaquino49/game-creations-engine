@@ -18,7 +18,6 @@ import argparse
 import datetime as dt
 import hmac
 import json
-import mimetypes
 import os
 import re
 import secrets
@@ -60,7 +59,8 @@ AGENT_ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,30}$")
 ACCOUNT_ID_RE = re.compile(r"^[\w-]{1,40}$")
 FALLBACK_STEPS = {"*", "work", "qa", "plan", "review", "work-qa", "work-asset"}
 ALLOWED_SUFFIXES = {".png", ".json", ".log", ".md", ".patch", ".txt"}
-NOTES_FILES = {"project/decisions.md", "project/assumptions.md", "project/PM_NOTES.md"}
+NOTES_FILES = {"project/decisions.md", "project/assumptions.md", "project/PM_NOTES.md",
+               "project/KICKOFF.md", "project/GDD.md", "project/ART_GUIDE.md", "project/ARCHITECTURE.md"}
 
 
 def _stats_mod():
@@ -1044,8 +1044,9 @@ def truncate_strings(obj, limit: int = 4000):
     return obj
 
 
-def board_summary() -> dict:
-    board = read_json(ROOT / "project" / "board.json") or {}
+def board_summary(board=None) -> dict:
+    if board is None:
+        board = read_json(ROOT / "project" / "board.json") or {}
     tasks = []
     for t in board.get("tasks", []):
         if not isinstance(t, dict):
@@ -1057,7 +1058,7 @@ def board_summary() -> dict:
             "depends_on": list(t.get("depends_on", []) or []),
             "attempts": t.get("attempts", 0),
         })
-    ms_ids = sorted({t.get("milestone", "") for t in board.get("tasks", []) if t.get("milestone")},
+    ms_ids = sorted({t["milestone"] for t in tasks if t["milestone"]},
                     key=lambda m: (int(re.sub(r"\D", "", m) or 0), m))
     return {"tasks": tasks, "milestones": ms_ids}
 
@@ -1099,6 +1100,9 @@ def task_detail(tid: str) -> dict | None:
     out["attempts_count"] = task.get("attempts", 0)
     out["brief"] = brief
     out["attempts"] = detailed
+    from release_review import evidence, linked_tests
+    out["evidence"] = evidence(ROOT, task)
+    out["playtests"] = linked_tests(ROOT, task)
     return out
 
 
@@ -1449,6 +1453,17 @@ def build_state() -> dict:
         pending_approvals = list_approvals()
     except Exception:  # noqa: BLE001
         pending_approvals = []
+    try:
+        _has_kickoff = (p / "KICKOFF.md").is_file()
+    except OSError:
+        _has_kickoff = False
+    _kick = board.get("kickoff")
+    if _kick in ("waiting", "done"):
+        kickoff = _kick
+    elif _has_kickoff and isinstance(planner, dict) and planner.get("busy"):
+        kickoff = "planning"
+    else:
+        kickoff = None
     return {
         "game": game, "time": dt.datetime.now().strftime("%H:%M"), "updated": updated.strftime("%H:%M") if updated else "",
         "orchestrator": _procs["orchestrator"], "supervisor": _procs["supervisor"], "flags": flags,
@@ -1460,6 +1475,7 @@ def build_state() -> dict:
         "approval_wait": [r.get("task", "") for r in pending_approvals if r.get("task")],
         "counts": {s: sum(1 for t in board.get("tasks", []) if t["status"] == s)
                    for s in ("done", "in_progress", "ready", "backlog", "blocked")},
+        "kickoff": kickoff,
     }
 
 
@@ -1476,6 +1492,11 @@ def state() -> dict:
 
 # ----------------------------------------------------------------------------- web server
 
+STATIC_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+                ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".woff2": "font/woff2",
+                ".txt": "text/plain; charset=utf-8"}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a) -> None:  # keep the console quiet
         pass
@@ -1485,8 +1506,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass  # A tab closed or navigated away while the response was in flight.
 
     def deny(self, code: int, msg: str) -> None:
         self.send(code, json.dumps({"error": msg}).encode("utf-8"), "application/json")
@@ -1508,6 +1532,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         path = unquote(url.path)
         qs = parse_qs(url.query)
+        demo_scene = qs.get("scene", ["working"])[0]
         if path == "/api/state":
             if DEMO:
                 from demo import demo_state
@@ -1521,21 +1546,37 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/board":
             if DEMO:
                 from demo import demo_board
-                return self.send(200, json.dumps(demo_board()).encode("utf-8"),
-                                  "application/json")
-            if MANAGE and not host_allowed(self.headers.get("Host", "")):
-                return self.deny(403, "bad host")
-            return self.send(200, json.dumps(board_summary()).encode("utf-8"), "application/json")
+                board = demo_board(demo_scene)
+                title = "Tiny Team Studio"
+            else:
+                if MANAGE and not host_allowed(self.headers.get("Host", "")):
+                    return self.deny(403, "bad host")
+                source = read_json(ROOT / "project" / "board.json")
+                if not isinstance(source, dict) or not isinstance(source.get("tasks"), list):
+                    if "report" in qs:
+                        return self.deny(503, "Board unavailable")
+                    source = {}
+                board = board_summary(source)
+                title = source.get("project") or ROOT.name
+            if qs.get("report") == ["1"]:
+                from board_report import markdown, summarize
+                try:
+                    report = summarize(board["tasks"])
+                    board["markdown"] = markdown(title, board["tasks"], report)
+                    board["report"] = report
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    board["report"] = None
+            return self.send(200, json.dumps(board).encode("utf-8"), "application/json")
         if path.startswith("/api/task/"):
             if DEMO:
                 from demo import demo_board, demo_task
                 tid = path[len("/api/task/"):]
                 if not re.match(r"^T-\d+$", tid):
                     return self.deny(400, "bad task id")
-                b = demo_board()
+                b = demo_board(demo_scene)
                 if not any(t["id"] == tid for t in b["tasks"]):
                     return self.deny(404, "unknown task")
-                return self.send(200, json.dumps(demo_task(tid)).encode("utf-8"), "application/json")
+                return self.send(200, json.dumps(demo_task(tid, demo_scene)).encode("utf-8"), "application/json")
             if MANAGE and not host_allowed(self.headers.get("Host", "")):
                 return self.deny(403, "bad host")
             tid = path[len("/api/task/"):]
@@ -1710,6 +1751,19 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:  # noqa: BLE001
                 data = {"plans": [], "docs": []}
             return self.send(200, json.dumps(data).encode("utf-8"), "application/json")
+        if path == "/api/release":
+            if MANAGE and not DEMO and not host_allowed(self.headers.get("Host", "")):
+                return self.deny(403, "bad host")
+            from release_review import checklist
+            demo = None
+            if DEMO:
+                from demo import demo_board
+                demo = demo_board(demo_scene)
+            try:
+                data = checklist(ROOT, qs.get("build", [None])[0], demo)
+            except (KeyError, TypeError, ValueError, OSError):
+                return self.deny(409, "Cannot verify the board or build records")
+            return self.send(200, json.dumps(data).encode("utf-8"), "application/json")
         if path == "/api/build":
             if DEMO:
                 from demo import demo_build
@@ -1720,7 +1774,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/approvals":
             if DEMO:
                 from demo import demo_approvals
-                return self.send(200, json.dumps(demo_approvals()).encode("utf-8"),
+                return self.send(200, json.dumps(demo_approvals(demo_scene)).encode("utf-8"),
                                   "application/json")
             if MANAGE and not host_allowed(self.headers.get("Host", "")):
                 return self.deny(403, "bad host")
@@ -1757,13 +1811,20 @@ class Handler(BaseHTTPRequestHandler):
             with _probe_lock:
                 snap = {"running": _probe["running"], "results": dict(_probe["results"])}
             return self.send(200, json.dumps(snap).encode("utf-8"), "application/json")
-        rel = "index.html" if path in ("/", "") else path.lstrip("/")
+        if path == "/themes":
+            self.send_response(301)
+            self.send_header("Location", "/themes/")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        # The themed views live in themes/; a directory URL serves its index page.
+        rel = "index.html" if path in ("/", "") else "themes/index.html" if path == "/themes/" else path.lstrip("/")
         f = (HERE / rel).resolve()
-        if HERE not in f.parents or not f.is_file() or f.suffix not in {".html", ".css", ".js", ".png", ".woff2", ".txt"}:
+        if HERE not in f.parents or not f.is_file() or f.suffix not in STATIC_TYPES:
             return self.send(404, b"not found", "text/plain")
-        ctype = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
-        if f.suffix == ".woff2":
-            ctype = "font/woff2"
+        # Fixed types: Windows registries often map .js to text/plain, which browsers refuse for ES modules.
+        ctype = STATIC_TYPES[f.suffix]
         self.send(200, f.read_bytes(), ctype)
 
     def do_POST(self) -> None:  # noqa: N802
@@ -1775,13 +1836,21 @@ class Handler(BaseHTTPRequestHandler):
         if length < 0:
             return self.deny(400, "bad length")
         if length > MAX_BODY:
+            # Drain a modest body first: replying mid-upload makes Windows abort the connection, so the client
+            # never sees the 413. Anything bigger just gets the reply and a closed connection.
+            if length <= 1 << 20:
+                self.rfile.read(length)
+            self.close_connection = True
             return self.deny(413, "body too large")
+        # Finish receiving the size-limited body before an early 403/409 response.
+        # On Windows a close with unread bytes can discard the response.
+        body = self.rfile.read(length) if length else b"{}"
         if DEMO and path.startswith("/api/"):
             return self.deny(409, "demo mode")
         if not self.check_manage():
             return
         try:
-            data = json.loads(self.rfile.read(length) if length else b"{}")
+            data = json.loads(body)
         except ValueError:
             return self.deny(400, "bad json")
         if not isinstance(data, dict):
@@ -1911,6 +1980,10 @@ class Handler(BaseHTTPRequestHandler):
                 subprocess.Popen(["cmd", "/c", "start", "", "supervise.bat"], cwd=ROOT)
         elif action == "play":
             subprocess.Popen(["cmd", "/c", "start", "", "play.bat"], cwd=ROOT)
+        elif action == "kickoff_ok":
+            atomic_write(ROOT / "project" / "KICKOFF_OK",
+                         f"approved from the Office at {dt.datetime.now().isoformat(timespec='seconds')}\n")
+            office_event("OFFICE kickoff_ok requested")
         else:
             return self.deny(400, "unknown action")
         invalidate()

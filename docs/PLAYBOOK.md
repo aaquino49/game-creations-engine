@@ -129,6 +129,25 @@ Full check-in prompt and rules: `docs/supervising.md`. Quick view: `python ops/s
 
 Add a dated entry after every game (or whenever something surprising happens), newest first. Say what happened, why, and what changed in the engine.
 
+### 2026-11-14: Zombie Siege resume (lost source recovered, Muse workhorse team)
+- **A shipped Godot build can be the source backup.** The colony expansion existed only in the exported .exe. With `script_export_mode=0` (text) the embedded PCK held every script verbatim; binary scenes converted back to .tscn by loading and re-saving them in Godot (run as a scene so autoloads exist). Tests are never exported. Keep text script export on every project.
+- **Temporary known-failing lists must not execute the tests.** XFAIL tests that still ran printed SCRIPT ERROR lines and failed the checks gate for every lane for an hour while reviewers approved the work. Skip them before instantiation.
+- **Lane overlap needs a claimed file for every task.** Tests-only briefs and "folder + bare file names" art briefs produced empty task areas, which count as overlapping everything, so lanes sat idle. `brief_areas()` now falls back to a brief's test files and resolves bare names against the nearest earlier path on the line.
+- **Upgrading an older project by hand works:** scaffold a throwaway project from a preset, copy `orchestrator/`, `office/`, the .bat files, PROTOCOL and roles, keep the game docs, set `project_complete` false.
+- **Codex as interactive PM works.** With a standing handoff note (project/HANDOFF_CODEX.md) Codex took over mid-session, found a pacing gap (85 s days make 20 nights ≥ 41:40 against a 30–40 min target) and a weak bot policy, and its six recommendations were approved.
+
+### 2026-10-25: Pocket Pals v1.0.1 (M1-M7 in about 15 hours, 135 tasks)
+- **Usage-limit sleeps blocked restarts and lanes.** A lane sleeping on a Codex limit held a RESTART for 30+ min, and a lane holding a rate-limited art task sat idle beside ready code work. The supervisor's AI fixer patched it live: sleeps yield to a pending RESTART, a task nobody can start is DEFERred back to ready, lane A only claims startable work, and a WAITING event replaces false idle alarms. Now in the template.
+- **Lane pinning and false overlaps:** a DEFER left `lane: "A"` on the task, which pinned it to lane A; and every art brief named the shared style reference, which made all art tasks overlap. Fixed with `pinned_to_lane_a()` and `READ_ONLY_REFS`.
+- **One image-gen account is the bottleneck for the last mile.** Every closing playtest and art polish waited for Codex. At the end, dropping cosmetic art redraws and moving the final playtest to the coder finished M7 in 40 min instead of waiting 3 h.
+- **The session's own check-ins went silent overnight** (from ~03:00 to the owner's next message); the orchestrator and supervisor carried the run alone without trouble.
+
+### 2026-10-25: Pocket Pals setup (first web game)
+- **The four checks port cleanly to the web.** One node script (`game/tools/check.mjs`) gives build/test/smoke/shot with the output contract the orchestrator already parses; `checks: "web"` switches `run_checks()`. Playwright drives the installed Edge (no browser download); a failsafe timer in the script plays the role of the Godot watchdog.
+- **Design the skeleton so lanes don't collide:** features, screenshot scenarios and art are discovered with `import.meta.glob`, so no task edits `main.ts` or a registry. Art discovered at build time also means missing sprites never 404 (the smoke run fails on any HTTP error).
+- **Write the data tables yourself before the first brief** (pet.json, foods.json, forms.json): the briefs then quote exact keys and the coders never invent numbers.
+- `sync_from_project.py` assumes `game/project.godot`; port web-project fixes by diffing the rendered template against the project file.
+
 ### 2026-10-18: Grim Haven v2.0 overhaul (engine captured as v1.0.0)
 - **Art needs image generation, full stop.** With OpenAI rate-limited, art fell back to paid Muse, which drew "painted" portraits with code; they passed review. Fixed with `codex:work-asset: []`, guide rules, and reviewers comparing against an approved portrait at game size. All 17 busts were repainted through image generation.
 - **Give the owner a "plan now" button.** Owner requests waited up to an hour for the next routine plan. `project/PLAN_NOW` starts a background plan within 30 s.
@@ -141,3 +160,51 @@ Add a dated entry after every game (or whenever something surprising happens), n
 - File-level lane overlap, background planning and three lanes took throughput from ~2 to 4–6 tasks/hour.
 - See the failure-mode table in §4 for the rest.
 
+
+- 2026-11-15 (Zombie Siege): the planner listed screenshots with a glob and then sorted them by stat(); a restart-recovery reset deleted one in between and crashed the PLAN (FileNotFoundError). Guard per-file stat calls on shared run folders.
+
+- 2026-11-15 (Zombie Siege): lanes idle by design (a serial chain, or work held for an owner decision) asked for the same no-op background PLAN every 10 min per lane: 48 empty Claude calls in 4 hours. Idle-lane re-plans now require a changed board or OWNER_REQUESTS (idle_plan_is_new).
+
+- 2026-11-16 (Zombie Siege): briefs that name another task's file as read-only ("victory.json is read-only") claimed it as a lane area, so two non-overlapping tasks serialized. brief_areas now drops paths named only in read-only clauses (read_only_mentions).
+
+- 2026-11-16 (Zombie Siege): QA-type tasks only run in lane A, so a milestone of find-only audits (M17: 7 audits) ran one at a time. New opt-in config lane_qa_title_re lets matching QA tasks use the worktree lanes; milestone/regression QA and exports still stay in lane A.
+
+- 2026-11-16 (Zombie Siege): an owner rule (audits wait for Codex, no Gemini fallback) needed a RESTART, and the drain let three audits start under the old fallback, one of which then claimed it ran on Codex. fallback_for now reads the fallback map live from config.json. Also: verify which agent did the work from project/runs/<id>/a*/work.<agent>.log, never from the summary.
+
+- 2026-11-16 (Zombie Siege): a force-killed orchestrator exits with a negative code; start.bat checked "if errorlevel 1" (>= 1), missed it and stopped at pause, so the team stayed down. It now restarts on any nonzero exit. Also: the supervisor did not notice; check that both processes run after any manual kill.
+
+- 2026-11-17 (Zombie Siege): (1) a guessed 1-hour reset overwrote Codex's known weekly limit, and restarts forgot it, so the team burned a failing Codex call every hour; guesses no longer shorten known limits, and stated-reset limits persist in project/.known_limits.json. (2) Overnight audits deferred for hours with "no agent can do its work" and no reason; a NO AGENT event now names each agent and why. (3) LANE_B_EXCLUDE_RE matched any "release", pinning fixes like "release exe accepts --scenario" to lane A; now only exports/release builds.
+
+- 2026-11-17 (Zombie Siege retrospective, engine 1.6.0): most lost time came from waiting, not code. About 5 h went
+  to owner decisions (one question died with an interactive session), 5-6 h to limits and quiet supervision, 4-5 h
+  to oversized measurement tasks, and 2-3 h to planner bookkeeping (6 duplicate pairs, about 12 missing gate links).
+  Fixes: decisions go to the phone with tap-to-answer buttons and only block the tasks they name; the GDD carries
+  pacing targets plus a decision ladder, so most misses are decided without the owner; duplicates by finding code
+  are skipped, and fixes are gated automatically; measurement tasks get budgets and longer limits from the start;
+  STATUS.md and a twice-daily digest give the ETA; `gce preflight` settles fallbacks and capacity before a run.
+
+- 2026-12-03 (Gambit setup): a free OpenCode model (DeepSeek V4.1 Flash) hung silently for 27+ min on a one-line
+  probe. Two gaps: `probe_models.py` used `subprocess.run(timeout=)`, which on Windows kills only the direct child
+  while OpenCode's grandchildren hold the pipes (fixed: Popen + `taskkill /T`); and the orchestrator had no silence
+  detection, so a hung agent burned `agent_timeout_minutes` twice (infra retry on the same agent). Now OpenCode agents
+  that print nothing for `silent_kill_minutes` (default 10) are killed and parked for `hung_park_minutes` (30) like a
+  provider outage, so the fallback takes over at once (`HUNG` event). Also: preset model ids go stale (Gemini 3.8 Flash
+  vanished from agy): probe every preset model before a kickoff.
+
+- 2026-12-03 (Gambit setup): lane C sat idle with 5 ready tasks because the setup briefs shared a Pitfalls block that
+  named `game/src/engine/`, `game/src/game/` and `game/tools/check.mjs`, plus "copy `game/tests/skills.test.ts`". Every
+  `game/...` path counts as a lane area and a folder path claims the whole folder, so every task overlapped the running
+  one. Briefs must name only files the task changes; refer to references and commands by name. Diagnose with
+  `o.pickable(board)`, `o.task_areas(t)`, `o.overlaps_others(board, t, lane)` imported from the project orchestrator.
+
+- 2026-12-04 (Gambit): two tasks landed in an order that left one test red on main (T-016's fallback test assumed
+  `ironclad` had no icon; T-034 then added it). Main was fixed a minute later, but worktree lanes only synced to main at
+  task start, so every retry kept testing the stale base and failed the same 3 tests until the task blocked. Now a
+  worktree lane re-bases onto main's HEAD before each retry (`refresh_lane_base`: save work as a patch, sync, `git apply
+  --3way`; on conflict keep the old base). Config `rebase_retries` (default true). Also: a QA browser test's `afterAll`
+  closing Edge hit Vitest's 10 s hookTimeout with 3 lanes testing at once; web projects should set `hookTimeout: 60_000`.
+
+- 2026-12-04 (Gambit): a hard restart (kill + start.bat relaunch) while `project/RESTART` still exists makes the new
+  orchestrator drain again at once (lanes idle until their fresh tasks finish). Delete `project/RESTART` *before*
+  killing the process. Also: two lanes launching OpenCode in the same second can fail with "database is locked"; the
+  supervisor's fixer added `LOCAL_LOCK_RE` (short retries) instead of the 20-min quick-fail park.

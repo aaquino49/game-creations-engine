@@ -4,9 +4,13 @@ import random
 import time
 
 STARTED = time.monotonic()
-SCENES = ("working", "checks", "idle", "limits", "complete", "closed")
+SCENES = ("working", "checks", "idle", "limits", "complete", "closed", "kickoff")
 
-_DEMO_TASKS = None
+_ASSIGNMENTS = (
+    ("A", "coder_1", "work", "T-042", "Make the little workers come alive"),
+    ("B", "qa_lead", "qa", "T-043", "Check the office at every screen size"),
+    ("C", "quarterback", "review", "T-044", "Polish the coffee-break conversations"),
+)
 _DEMO_TAIL = {"lines": [], "n": 0}
 
 
@@ -32,10 +36,7 @@ def demo_state(scene="auto"):
     lanes = [{"lane": name, "state": "idle", "activity": ""} for name in "ABC"]
     jobs = []
     if scene in ("working", "checks"):
-        for lane, agent, step, task, title in (
-            ("A", "coder_1", "work", "T-042", "Make the little workers come alive"),
-            ("B", "qa_lead", "qa", "T-043", "Check the office at every screen size"),
-            ("C", "quarterback", "review", "T-044", "Polish the coffee-break conversations")):
+        for lane, agent, step, task, title in _ASSIGNMENTS:
             if scene == "checks":
                 step = {"A": "checks", "B": "merge", "C": "work"}[lane]
             lanes[ord(lane) - ord("A")] = {"lane": lane, "state": "busy", "task": task,
@@ -79,19 +80,29 @@ def demo_state(scene="auto"):
               {"id": tick * 10 + 2, "t": clock.strftime("%H:%M"), "kind": "supervisor", "text": "SUPERVISOR: all lanes healthy"}]
     if scene == "complete":
         events.append({"id": tick * 10 + 3, "t": clock.strftime("%H:%M"), "kind": "complete", "text": "PROJECT COMPLETE"})
+    kickoff = "waiting" if scene == "kickoff" else None
+    board = demo_board(scene)
+    tasks = board["tasks"]
+    counts = {s: sum(t["status"] == s for t in tasks)
+              for s in ("done", "in_progress", "ready", "backlog", "blocked")}
+    milestones = []
+    for mid, title in zip(board["milestones"], ("Open the studio", "Bring the office to life", "Polish the demo")):
+        states = [t["status"] for t in tasks if t["milestone"] == mid and t["status"] != "dropped"]
+        milestones.append(dict(id=mid, title=title, total=len(states), done=states.count("done"),
+                               active=states.count("in_progress"), blocked=states.count("blocked")))
+    approvals = demo_approvals(scene)["pending"]
     return {"game": "Tiny Team Studio", "time": clock.strftime("%H:%M"), "updated": clock.strftime("%H:%M"),
             "orchestrator": scene != "closed", "supervisor": scene != "closed", "flags": [],
             "now": "Simulated activity", "lanes": lanes, "jobs": jobs, "agents": agents,
             "accounts": accounts,
-            "approvals": demo_approvals()["pending"],
-            "approval_wait": [r["task"] for r in demo_approvals()["pending"]],
+            "approvals": approvals,
+            "approval_wait": [r["task"] for r in approvals],
             "planner": {"busy": scene in ("working", "checks")}, "supervisor_msg": "Demo patrol",
-            "milestones": [{"id": "M1", "title": "Open the studio", "done": 12, "total": 12, "active": 0, "blocked": 0},
-                           {"id": "M2", "title": "Bring the office to life", "done": 18 if scene == "complete" else 11,
-                            "total": 18, "active": len(jobs), "blocked": 0}],
+            "milestones": milestones,
             "events": events, "complete": scene == "complete", "configured": True, "demo": True,
-            "scene": scene, "counts": {"done": 30 if scene == "complete" else 23, "in_progress": sum(l["state"] == "busy" for l in lanes),
-                                      "ready": 0 if scene == "complete" else 4, "backlog": 0, "blocked": 0}}
+            "manage": True,
+            "scene": scene, "kickoff": kickoff,
+            "counts": counts}
 
 
 # ------------------------------------------------------------------ phase 3 demo (deterministic, seeded)
@@ -104,15 +115,13 @@ _TITLES = ["Menu polish", "Save slots", "Footstep sounds", "Boss arena", "Tutori
            "Lantern glow", "Minimap pins", "Boss music", "Idle anims", "Patch notes"]
 
 
-def demo_board():
+def demo_board(scene="working"):
     """About 30 tasks over 3 milestones with dependencies and all statuses."""
-    global _DEMO_TASKS
-    if _DEMO_TASKS is not None:
-        return _DEMO_TASKS
     rng = _rng()
-    statuses = (["done"] * 12 + ["in_progress"] * 3 + ["ready"] * 5 + ["backlog"] * 6
+    statuses = (["done"] * 5 + ["ready"] * 5 + ["backlog"] * 6
                 + ["blocked"] * 2 + ["dropped"] * 2)
     rng.shuffle(statuses)
+    statuses = ["done"] * 10 + statuses  # M1 is complete, the demo workers are on M2.
     tasks = []
     for i in range(30):
         n = i + 1
@@ -129,13 +138,22 @@ def demo_board():
                       "type": rng.choice(["code", "code", "code", "asset", "design", "qa"]),
                       "owner": "coder", "depends_on": deps,
                       "attempts": rng.randint(1, 3) if statuses[i] in ("done", "blocked") else rng.randint(0, 2)})
-    _DEMO_TASKS = {"tasks": tasks, "milestones": ["M1", "M2", "M3"]}
-    return _DEMO_TASKS
+    tasks.append(dict(id="T-041", title="Arrange the desks", status="done", milestone="M2",
+                      priority=1, type="code", owner="coder", depends_on=[], attempts=1))
+    for lane, agent, step, tid, title in _ASSIGNMENTS:
+        tasks.append(dict(id=tid, title=title, milestone="M2", priority=1, type="code", owner=agent,
+                          status="in_progress" if scene in ("working", "checks") else "ready",
+                          depends_on=["T-041"], attempts=1))
+    if scene == "complete":
+        for t in tasks:
+            if t["status"] != "dropped":
+                t.update(status="done", attempts=max(1, t["attempts"]))
+    return {"tasks": tasks, "milestones": ["M1", "M2", "M3"]}
 
 
-def demo_task(tid):
+def demo_task(tid, scene="working"):
     """Task details with 1-3 attempts, histories and review summaries."""
-    b = demo_board()
+    b = demo_board(scene)
     t = next((x for x in b["tasks"] if x["id"] == tid), None)
     if t is None:
         t = dict(b["tasks"][0])
@@ -367,11 +385,13 @@ def demo_config():
             "kinds": {n: agents[n]["kind"] for n in agents}}
 
 
-def demo_approvals():
+def demo_approvals(scene="working"):
     """One pending approval for the Approvals modal demo."""
+    if scene not in ("working", "checks"):
+        return {"pending": []}
     now = dt.datetime.now()
     return {"pending": [{
-        "task": "T-042", "title": "Make the little workers come alive",
+        "task": _ASSIGNMENTS[0][3], "title": _ASSIGNMENTS[0][4],
         "attempt": 1, "lane": "A", "worker": "coder_1",
         "requested_at": now.strftime("%Y-%m-%d %H:%M:%S"),
         "summary": "Demo work summary.",

@@ -8,11 +8,18 @@ Ask with the AskUserQuestion tool, at most 4 questions per call, 2–3 rounds. P
 2. **Setting and tone.** 3–4 options that fit the mechanics.
 3. **Signature systems** (multiSelect): the 3–5 systems from their reference games that define the feel (e.g. stress/afflictions, quirks, Death's Door, a light meter).
 4. **Session and campaign length / win condition.** e.g. 1–2 h replayable runs vs 3–5 h campaign with a final boss vs open-ended.
+5. **Pacing targets and the decision ladder.** For each mode or victory path, a target band (e.g. "a Normal win in
+   35-40 min"). Do the arithmetic with the owner on the spot (day length × days to win), so an impossible target
+   surfaces now, not after hours of tuning. Then ask what the team may decide alone when a measurement misses
+   (recommended: within +3 min accept; +3 to +8 min use data-only levers; beyond that ask). Both go into the GDD's
+   Pacing targets and Decision ladder sections. Zombie Siege needed 4 owner pacing calls, and 3 of them would have
+   been covered by such a ladder.
 
 ## Round 2: the team and pipeline
 
 1. **Which models do what.** Defaults that worked: Claude quarterback; Codex QA + art; coders = the user's choice (a strong subscription model like Codex GPT-6-Luna is most reliable; free OpenCode models are fine as coders only with a fallback chain).
-2. **Fallbacks and money.** Which agent covers when a model is rate-limited; is a paid API allowed, and only as the last resort?
+2. **Fallbacks and money.** Which agent covers when a model is rate-limited; is a paid API allowed, and only as the last resort? Decide it **per role and per step** now (planning, review, QA of code, QA tasks/audits, art): e.g. "audits use Codex, then Claude, never a free coder". Zombie Siege set the audit rule mid-run and redid three shallow audits.
+5. **Capacity.** When does each subscription's weekly window reset? Plan QA- and art-heavy milestones for when Codex has room (`gce preflight` shows its usage).
 3. **Art source.** CC0 packs + procedural (no image generation; recommend Kenney packs recolored to a palette), Codex image generation, or reuse of an existing library.
 4. **Run mode.** Autonomous with phone alerts and keep expanding after v1 (recommended), autonomous but stop at v1, or stop after each milestone for review.
 
@@ -21,6 +28,11 @@ Ask with the AskUserQuestion tool, at most 4 questions per call, 2–3 rounds. P
 E.g. character/class structure, the base or meta layer, the pressure mechanic (doom clock, upkeep), multiplayer (usually no), engine (default Godot 4 + GDScript; see `other_engines.md` otherwise), lanes (default 3).
 
 ## Before scaffolding, check
+
+- `gce preflight --project <dir> --notify-test` after `gce init`: fallback rules per step, alert and reply topics,
+  Codex capacity, and a test decision on the owner's phone (they tap a button; it must arrive).
+- The engine itself is current: run `python ops/test_orchestrator.py` (e2e) after any engine change, *before* the
+  project starts. Machinery fixes belong between projects.
 
 - `godot --version`, `claude --version`, `codex --version`, `opencode --version`, `git --version`, `python --version` (only for the tools the lineup uses).
 - `opencode models` for exact model ids (free ones end in `-free`). Benchmark the candidate free models with `scripts/benchmark_models.py` before putting them in a chain.

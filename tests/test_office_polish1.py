@@ -36,6 +36,20 @@ class DemoConsistency(unittest.TestCase):
             for m in cfg["fallback"][f"{c}:*"]:
                 self.assertIn(m, cfg["agents"])
 
+    def test_scene_assignments_and_counts_match_board(self):
+        for scene in demo_mod.SCENES:
+            with self.subTest(scene=scene):
+                state = demo_mod.demo_state(scene)
+                tasks = demo_mod.demo_board(scene)["tasks"]
+                for status, count in state["counts"].items():
+                    self.assertEqual(count, sum(t["status"] == status for t in tasks))
+                for item in state["lanes"] + state["approvals"]:
+                    if item.get("task"):
+                        task = next(t for t in tasks if t["id"] == item["task"])
+                        self.assertEqual(task["status"], "in_progress")
+                        self.assertEqual(task["title"], item["title"])
+                self.assertEqual(sum(m["done"] for m in state["milestones"]), state["counts"]["done"])
+
 
 if __name__ == "__main__":
     unittest.main()

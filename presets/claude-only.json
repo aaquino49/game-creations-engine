@@ -1,0 +1,27 @@
+{
+  "_about": "Claude-only team for owners with a Claude subscription and nothing else. Everything runs on one Anthropic account (no Codex, no OpenCode, nothing pay-per-use), so setup is one login and the models are strong. The trade-offs are speed (2 lanes, two coders sharing one subscription limit) and art: painted art needs image generation, which Claude cannot do.",
+  "notes": "Note: no Codex on this team, so image-generated art has no fallback (qa_lead:work-asset is empty). Asset tasks wait for the QA lead and will likely block; add art by hand or bring Codex back for assets.",
+  "roles": {"quarterback": "quarterback", "qa": "qa_lead"},
+  "accounts": {
+    "anthropic": "Anthropic subscription"
+  },
+  "agents": {
+    "quarterback": {"kind": "claude", "model": "claude-opus-5-5", "account": "anthropic"},
+    "qa_lead": {"kind": "claude", "model": "claude-sonnet-5-5", "account": "anthropic"},
+    "coder_1": {"kind": "claude", "model": "claude-sonnet-5-5", "account": "anthropic"},
+    "coder_2": {"kind": "claude", "model": "claude-sonnet-5-5", "account": "anthropic"},
+    "coder_3": {"kind": "claude", "model": "claude-haiku-5-5", "account": "anthropic"}
+  },
+  "coders": ["coder_1", "coder_2"],
+  "paid": [],
+  "lanes": 2,
+  "fallback": {
+    "coder_1:*": ["coder_2", "coder_3", "qa_lead", "quarterback"],
+    "coder_2:*": ["coder_1", "coder_3", "qa_lead", "quarterback"],
+    "coder_3:*": ["coder_1", "coder_2", "qa_lead", "quarterback"],
+    "qa_lead:qa": ["coder_1", "coder_2", "coder_3", "quarterback"],
+    "qa_lead:work-qa": ["coder_1", "coder_2", "coder_3", "quarterback"],
+    "qa_lead:work-asset": [],
+    "quarterback:*": ["qa_lead", "coder_1", "coder_2", "coder_3"]
+  }
+}

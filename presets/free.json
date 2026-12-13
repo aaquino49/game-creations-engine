@@ -1,0 +1,25 @@
+{
+  "_about": "Free-only team for owners who want to spend nothing. Every position runs on OpenCode free-tier models, so there is nothing to install beyond OpenCode and nothing to pay. The trade-offs are reliability (free models are often rate-limited and weaker at following sharp briefs) and art: painted art needs image generation, which these models cannot do.",
+  "notes": "Note: no Codex on this team, so image-generated art has no fallback (qa_lead:work-asset is empty). Asset tasks wait for the QA lead and will likely block; add art by hand or bring Codex back for assets.",
+  "roles": {"quarterback": "quarterback", "qa": "qa_lead"},
+  "accounts": {},
+  "agents": {
+    "quarterback": {"kind": "opencode", "model": "opencode/beam-free"},
+    "qa_lead": {"kind": "opencode", "model": "opencode/deepseek-v4.1-flash-free"},
+    "coder_1": {"kind": "opencode", "model": "opencode/beam-free"},
+    "coder_2": {"kind": "opencode", "model": "opencode/glm-5.3-flash-free"},
+    "coder_3": {"kind": "opencode", "model": "opencode/deepseek-v4.1-flash-free"}
+  },
+  "coders": ["coder_1", "coder_2"],
+  "paid": [],
+  "lanes": 2,
+  "fallback": {
+    "coder_1:*": ["coder_2", "coder_3", "qa_lead", "quarterback"],
+    "coder_2:*": ["coder_1", "coder_3", "qa_lead", "quarterback"],
+    "coder_3:*": ["coder_1", "coder_2", "qa_lead", "quarterback"],
+    "qa_lead:qa": ["coder_1", "coder_2", "coder_3", "quarterback"],
+    "qa_lead:work-qa": ["coder_1", "coder_2", "coder_3", "quarterback"],
+    "qa_lead:work-asset": [],
+    "quarterback:*": ["qa_lead", "coder_1", "coder_2", "coder_3"]
+  }
+}

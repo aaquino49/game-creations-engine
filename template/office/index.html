@@ -5,24 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Office</title>
 <link rel="stylesheet" href="office.css">
+<link rel="stylesheet" href="studio.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>☕</text></svg>">
 </head>
 <body>
 <header class="top">
-  <div class="title">
-    <span class="game" id="game">The Office</span>
-    <span class="sub" id="subtitle">the AI team, live</span>
-  </div>
+  <div class="brand"><span aria-hidden="true">G<sup>✦</sup></span>Game Creations Engine</div>
   <nav class="views" aria-label="Views">
     <button id="viewOffice" type="button" class="vbtn on" aria-pressed="true">Office</button>
     <button id="viewBoard" type="button" class="vbtn" aria-pressed="false">Board</button>
     <button id="viewGraph" type="button" class="vbtn" aria-pressed="false">Graph</button>
     <button id="viewStats" type="button" class="vbtn" aria-pressed="false">Stats</button>
     <button id="viewNotes" type="button" class="vbtn" aria-pressed="false">Notes</button>
+    <button id="viewRelease" type="button" class="vbtn" aria-pressed="false">Release</button>
     <button id="viewSettings" type="button" class="vbtn" aria-pressed="false" hidden>Settings</button>
     <button id="btnTimeline" type="button">Timeline</button>
+    <a id="viewThemes" class="vbtn" href="/themes/">Themes</a>
   </nav>
-  <div class="pills">
+  <button id="appearance" type="button" aria-label="Use light colors" title="Use light colors">☀</button>
+</header>
+<section class="summary" aria-label="Project overview">
+  <div class="projectTitle">
+    <div class="title">
+      <span id="subtitle">The Office</span>
+      <h1 id="game">The Office</h1>
+    </div>
+    <div class="pills">
     <label id="demoControl" hidden>Preview
       <select id="scene" aria-label="Preview scene">
         <option value="auto">Auto tour</option>
@@ -32,13 +40,22 @@
         <option value="limits">Usage limits</option>
         <option value="complete">Project complete</option>
         <option value="closed">Office closed</option>
+        <option value="kickoff">Kickoff review</option>
       </select>
     </label>
     <span class="pill" id="pill">connecting…</span>
     <button id="approvalsBadge" type="button" hidden>✋ 0 awaiting approval</button>
-    <span class="counts" id="counts"></span>
     <span class="clock" id="clock"></span>
+    </div>
   </div>
+  <div id="counts" class="metrics">
+    <button type="button" data-status="done"><span>Done</span><strong id="totalDone">–</strong></button>
+    <button type="button" data-status="in_progress"><span>In progress</span><strong id="totalActive">–</strong></button>
+    <button type="button" data-status="ready"><span>Ready</span><strong id="totalReady">–</strong></button>
+    <button type="button" data-status="backlog"><span>Backlog</span><strong id="totalBacklog">–</strong></button>
+    <button type="button" data-status="blocked"><span>Blocked</span><strong id="totalBlocked">–</strong></button>
+  </div>
+  <div class="actions">
   <div class="controlbar" id="controlbar" hidden>
     <button id="btnPlan" type="button">Plan now</button>
     <button id="btnRestart" type="button">Restart</button>
@@ -50,21 +67,76 @@
     <button id="btnPlay" type="button" hidden>▶ Play</button>
     <span class="muted" id="buildText"></span>
   </div>
-</header>
+  </div>
+</section>
 
 <main class="layout">
   <section class="stage-wrap" id="stageWrap">
+    <div id="floor">
+    <div class="floorHead">
+      <h2>Studio floor</h2>
+      <select id="environment" aria-label="Office environment">
+        <option value="robots">Robot office</option>
+        <option value="classic">Classic office</option>
+        <option value="cartoon">Cartoon office</option>
+        <option value="food">Food office</option>
+        <option value="grove">Mushroom Grove</option>
+        <option value="reef">Deep Sea Lab</option>
+        <option value="moon">Moonbase Cats</option>
+        <option value="siege">Zombie siege</option>
+      </select>
+    </div>
     <div class="stage" id="stage">
+      <canvas id="world" hidden role="img" aria-label="Animated studio. Agent details are available below."></canvas>
       <canvas id="office" width="320" height="176" role="img" aria-label="Animated pixel office. Worker activity is also listed in the Team panel."></canvas>
       <div class="overlay" id="overlay"></div>
       <div class="banner" id="banner" role="status" hidden></div>
     </div>
+    <div class="inspector" id="inspector" hidden>
+      <canvas id="inspectPortrait" hidden aria-hidden="true"></canvas>
+      <select id="inspectAgent" aria-label="Inspect agent"></select>
+      <div><strong id="assignment"></strong><span id="agentDetail"></span></div>
+      <button type="button" id="inspectTask" hidden>Open task ↗</button>
+    </div>
     <p class="hint" id="hint">Hover or tap a worker or lane plate for details; click to pin it. Closing this window never affects the team.</p>
+    </div>
     <section class="panel boardview" id="boardView" hidden>
-      <div class="row btns">
-        <label>Milestone <select id="boardFilter" aria-label="Milestone filter"><option value="">All</option></select></label>
+      <div class="boardHeading">
+        <h2>Task board</h2>
+        <button id="downloadReport" type="button" disabled>Export project report ↓</button>
         <button id="btnAddTask" type="button" hidden>+ Add task</button>
       </div>
+      <div id="boardProgress" aria-label="Milestone progress"></div>
+      <div id="boardIssues" role="status"></div>
+      <div id="boardTools">
+        <input type="search" id="boardSearch" aria-label="Search tasks" placeholder="Search tasks, owners, IDs…">
+        <button id="expandFilters" aria-expanded="false">Filters</button>
+        <label>Milestone <select id="boardFilter" aria-label="Milestone filter"><option value="">All</option></select></label>
+        <label>Status <select id="boardStatus" aria-label="Task status"><option value="">All</option></select></label>
+        <label>Type <select id="boardType"><option value="">All</option></select></label>
+        <label>Owner <select id="boardOwner"><option value="">All</option></select></label>
+        <label>Sort <select id="boardSort"><option value="">Priority</option><option value="impact">Most dependents</option><option value="attempts">Most attempts</option><option value="id">Task ID</option></select></label>
+      </div>
+      <div class="boardActions">
+        <div id="boardFocus" role="group" aria-label="Focus tasks">
+          <button data-focus="" aria-pressed="true">All</button>
+          <button data-focus="watch">★ Watching</button>
+          <button data-focus="ready">Ready to start</button>
+          <button data-focus="waiting">Waiting</button>
+          <button data-focus="blocked_tasks">Blocked</button>
+          <button data-focus="retry">Retried</button>
+        </div>
+        <select id="boardViews" aria-label="Saved views"><option value="">Saved views</option></select>
+        <button id="saveBoard">Save view</button>
+        <button id="deleteBoard" hidden>Remove view</button>
+        <button id="resetBoard">Reset filters</button>
+      </div>
+      <form id="nameView" hidden>
+        <input id="viewName" aria-label="View name" maxlength="40" required placeholder="View name">
+        <button>Save on this device</button><button type="button" id="cancelView">Cancel</button>
+      </form>
+      <p id="boardCount" role="status"></p>
+      <p class="mobileBoardHint muted">Scroll sideways for all six columns.</p>
       <div class="boardcols" id="boardCols"></div>
     </section>
     <section class="panel graphview" id="graphView" hidden>
@@ -73,6 +145,7 @@
         <button id="gzOut" type="button" aria-label="Zoom out">−</button>
         <button id="gzIn" type="button" aria-label="Zoom in">+</button>
       </div>
+      <p id="graphHint" class="muted" hidden>Select a task to zoom in, then select it again for details.</p>
       <div class="graphwrap" id="graphWrap"><svg id="graphSvg" role="img" aria-label="Task dependency graph"></svg></div>
     </section>
     <section class="panel statsview" id="statsView" hidden>
@@ -84,6 +157,20 @@
         <label class="row"><input type="checkbox" id="statsAll"> this window</label>
       </div>
       <div id="statsBody"></div>
+    </section>
+    <section class="panel" id="releaseView" hidden>
+      <div class="boardHeading">
+        <h2>Release review</h2>
+        <button id="refreshRelease">Recheck</button>
+      </div>
+      <p id="releaseState" role="status"></p>
+      <div id="buildPickers" hidden>
+        <label>Review build<select id="reviewBuild"></select></label>
+        <label>Compare with<select id="compareBuild"></select></label>
+      </div>
+      <div id="buildPair"></div>
+      <div id="releaseChecks"></div>
+      <p class="muted">Local review only. Recheck after changing tasks, approvals or game files.</p>
     </section>
     <section class="panel notesview" id="notesView" hidden>
       <div class="notescols">
@@ -169,6 +256,7 @@
     <div class="did"><span id="dId"></span> <span id="dStatus"></span> <span id="dPending" class="chip pend" hidden>⏳ pending</span></div>
     <div class="dtitle" id="dTitle"></div>
     <div class="dmeta" id="dMeta"></div>
+    <button id="watchTask" type="button" aria-pressed="false">☆ Watch task</button>
     <div class="ddeps" id="dDeps"></div>
     <div class="dactions" id="dActions" hidden>
       <label>Priority <select id="dPrio"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -190,7 +278,7 @@
       <div id="liveDone" class="muted" hidden>finished</div>
     </div>
     <div class="dpane" id="paneBrief"><pre id="dBrief" class="prewrap"></pre></div>
-    <div class="dpane" id="paneAccept" hidden><ul id="dAccept" class="acclist"></ul></div>
+    <div class="dpane" id="paneAccept" hidden><div id="taskEvidence"></div><ul id="dAccept" class="acclist"></ul></div>
     <div class="dpane" id="paneAttempts" hidden><div id="dAttempts"></div></div>
     <div class="dpane filepane" id="paneFile" hidden>
       <button id="fileBack" type="button">← Back</button>
@@ -203,13 +291,25 @@
   <div class="mbox">
     <div class="row btns"><strong>Timeline</strong>
       <label>Milestone <select id="timeFilter"><option value="">All</option></select></label>
+      <label>Task <select id="timeTask"><option value="">All</option></select></label>
       <span class="sp"></span><button id="timeX" type="button">✕</button>
     </div>
     <div id="timeEmpty" class="muted">No screenshots yet.</div>
     <div id="timeMain" hidden>
-      <img id="timeImg" alt="Screenshot timeline">
-      <button id="timeCap" type="button" class="cap"></button>
+      <div id="shotPair">
+        <div id="shotRef" hidden>
+          <strong>Reference</strong>
+          <img id="refImg" alt="Reference screenshot">
+          <button id="refCap" type="button" class="cap"></button>
+        </div>
+        <div>
+          <strong id="shotPosition"></strong>
+          <img id="timeImg" alt="Screenshot timeline">
+          <button id="timeCap" type="button" class="cap"></button>
+        </div>
+      </div>
       <div class="row btns">
+        <button id="pinShot" type="button">Compare</button>
         <button id="timePrev" type="button">◀</button>
         <input id="timeRange" type="range" min="0" max="0" value="0" aria-label="Screenshot">
         <button id="timeNext" type="button">▶</button>
@@ -239,6 +339,9 @@
   </div>
 </div>
 <script src="layout.js"></script>
+<script src="studio.js"></script>
+<script src="board.js"></script>
+<script src="release.js"></script>
 <script src="office.js"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ if errorlevel 75 if not errorlevel 76 (
   echo Reloading the orchestrator...
   goto run
 )
-if errorlevel 1 if not exist project\STOP (
+if not "%ERRORLEVEL%"=="0" if not exist project\STOP (
   echo The orchestrator stopped unexpectedly. Restarting in 60 seconds - close this window to cancel.
   timeout /t 60 /nobreak >nul
   goto run

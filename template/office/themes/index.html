@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101513">
+  <title>Office themes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="rail" aria-label="Application identity">
+    <a class="brand-mark" href="#main" aria-label="Game Creations Engine home">G<span>✦</span></a>
+    <div class="rail-divider"></div>
+    <a class="rail-icon active" href="#main" title="Command center" aria-label="Command center">▦</a>
+    <a class="rail-icon" href="#agents-section" title="Agents" aria-label="Agent roster">♙</a>
+    <a class="rail-icon" href="#activity-section" title="Activity" aria-label="Activity log">≋</a>
+    <div class="rail-bottom"><span class="connection-dot"></span><span class="rail-version">01</span></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar">
+      <a class="wordmark" href="#main">Game Creations Engine<span id="game-subtitle">Office themes</span></a>
+      <span class="project-label"><span class="tiny-square"></span> <span id="game-name">Workspace</span> / <strong>Office themes</strong></span>
+      <span class="local-badge" id="source-badge">LOCAL DEMO</span>
+      <button class="avatar-button" id="about-button" aria-label="About this workspace">GC</button>
+    </header>
+    <main id="main">
+      <section class="page-heading">
+        <div><div class="eyebrow"><span class="live-dot"></span> YOUR DEVELOPMENT OPERATIONS</div><h1>Good code. Strong defenses.</h1><p>Your team at work. A little world worth building.</p></div>
+        <div class="mode-control"><div><label for="siege-toggle">Zombie siege <span class="new-tag">MODE</span></label><span id="mode-description">Your everyday development workspace</span></div><input type="checkbox" id="siege-toggle" role="switch" aria-describedby="mode-description"><label class="switch" for="siege-toggle" aria-hidden="true"><span></span></label></div>
+      </section>
+      <section class="metrics" aria-label="Development overview">
+        <div class="metric"><span class="metric-icon mint">⌘</span><div><span class="metric-label">Agents online</span><strong id="count-total">6 <small>/ 6</small></strong></div><span class="metric-note">Your crew</span></div>
+        <div class="metric"><span class="metric-icon blue">▤</span><div><span class="metric-label">Engaged in development</span><strong id="count-active">3</strong></div><span class="metric-note" id="active-note">At their stations</span></div>
+        <div class="metric"><span class="metric-icon sand">⚒</span><div><span class="metric-label" id="available-label">Available agents</span><strong id="count-idle">2</strong></div><span class="metric-note" id="idle-note">Ready to help</span></div>
+        <div class="metric"><span class="metric-icon coral">⚑</span><div><span class="metric-label">Needs your attention</span><strong id="count-attention">1</strong></div><button class="text-button" id="attention-button">View request ↗</button></div>
+      </section>
+      <div class="workspace-grid">
+        <section class="world-panel" aria-labelledby="world-title">
+          <div class="panel-heading"><div><span class="panel-kicker" id="world-kicker">CARTOON OFFICE VIEW</span><h2 id="world-title">The cartoon office</h2></div><div class="panel-actions"><label class="view-picker" for="view-select">View <select id="view-select"><option value="original">Original office</option><option value="cartoon" selected>Cartoon office</option><option value="robots">Robot office</option><option value="food">Food office</option><option value="grove">Mushroom Grove</option><option value="reef">Deep Sea Lab</option><option value="moon">Moonbase Cats</option><option value="siege">Zombie siege</option></select></label><button id="view-mode-button" class="view-mode-button">Try zombie siege →</button></div></div>
+          <div class="scene-wrap" id="scene-wrap"><canvas id="world-canvas" aria-label="Animated agent workspace. Select agents using the roster below." role="img"></canvas><div class="scene-corner"><span id="scene-location">SECTOR 01 / OPERATIONS</span><span id="scene-time">LOCAL ENVIRONMENT</span></div><div class="scene-tools"><button id="sound-toggle" title="Sound off · click to enable" aria-label="Enable sound effects" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m11 5-5 4H3v6h3l5 4Z M16 9l5 6m0-6-5 6"/></svg></button><button id="pause-scene" title="Pause scene animation" aria-label="Pause scene animation" aria-pressed="false">Ⅱ</button><button id="motion-button" title="Reduce motion" aria-label="Reduce motion" aria-pressed="false">≈</button></div><div class="scene-overlay" id="siege-overlay" hidden><span class="wave-label">EAST APPROACH</span><strong>HOLD THE LINE</strong><span class="perimeter-status"><i></i> DEFENSES HOLDING</span></div></div>
+          <div class="scene-footer"><div class="legend"><span><i class="legend-working"></i>Working</span><span><i class="legend-idle"></i><span id="legend-idle-label">Available</span></span><span><i class="legend-attention"></i>Needs input</span></div><span class="scene-caption" id="scene-caption">A real-time view of your development crew.</span></div>
+          <button class="whiteboard-strip" id="open-whiteboard" aria-haspopup="dialog"><span class="whiteboard-symbol" aria-hidden="true">▤</span><span><small>WHITEBOARD / CURRENT MILESTONE</small><strong id="whiteboard-title">No milestone reported</strong><span id="whiteboard-summary">Open whiteboard ↗</span></span></button>
+          <p class="scene-help">Click an agent or desk to inspect tasks and logs. Click the whiteboard for milestone assignments.</p>
+        </section>
+        <aside class="detail-panel" aria-labelledby="detail-title">
+          <div class="panel-heading"><div><span class="panel-kicker">AGENT INSPECTOR</span><h2 id="detail-title">Current assignment</h2></div><span class="subtle-icon">↗</span></div>
+          <div id="agent-detail"></div>
+        </aside>
+      </div>
+      <section class="agents-section" id="agents-section"><div class="section-heading"><h2>Your crew <span id="crew-count">06</span></h2><div class="filter-group" aria-label="Filter agents"><button data-filter="all" class="selected" aria-pressed="true">All agents</button><button data-filter="working" aria-pressed="false">Working</button><button data-filter="available" aria-pressed="false">Available</button><button data-filter="attention" aria-pressed="false">Needs attention</button></div></div><div class="agent-grid" id="agent-grid"></div></section>
+      <section class="activity-section" id="activity-section"><div class="section-heading"><h2>Activity feed <span class="live-feed-dot"></span></h2><span class="activity-note" id="activity-note">Demo events · no engine connected</span></div><div id="activity-feed"></div></section>
+      <footer class="page-footer"><span><span class="live-dot"></span> <span id="footer-status">Local preview · sample agent data</span></span><span>Built for the work. Ready for the horde.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <span id="selection-status" class="sr-only" role="status" aria-live="polite"></span>
+  <dialog id="whiteboard-dialog" class="whiteboard-dialog" aria-labelledby="milestone-title"><button class="dialog-close" id="close-whiteboard" aria-label="Close milestone whiteboard">×</button><div class="board-topline"><span>THE TEAM WHITEBOARD</span><span id="milestone-source">SAMPLE MILESTONE</span></div><h2 id="milestone-title">No milestone reported</h2><p id="milestone-description"></p><div class="board-meta"><span id="milestone-state">Awaiting engine data</span><span id="milestone-progress">Progress not reported</span></div><h3 class="board-subtitle">Who's working on what</h3><div id="milestone-tasks"></div><p class="board-footnote">Select an assignment to inspect its agent, task, and recent output.</p></dialog>
+  <dialog id="about-dialog"><button class="dialog-close" id="close-about" aria-label="Close">×</button><div class="eyebrow">GAME CREATIONS ENGINE</div><h2>A workspace with a pulse.</h2><p>Turn Zombie Siege on to fortify the 2D office. Working agents stay at their coding stations; available agents defend the entrance.</p><p id="connection-explanation">This standalone preview uses sample agents. Actions marked “demo” change sample data only. Connect a development engine through the documented <code>window.siegeEngine</code> adapter to display real work.</p><button class="primary-button" id="load-demo">Reset local demo</button></dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

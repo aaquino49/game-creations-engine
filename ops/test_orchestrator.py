@@ -7,7 +7,7 @@
 
 Checks: 10 dummy tasks all DONE; lanes A, B and C all used; worktree merges land on main; at most one planner at a
 time; PLAN_NOW triggers a background plan; no ERROR events. The clone lives in a short path outside OneDrive
-(default C:/Users/<you>/gce_test) and is deleted afterwards (--keep to inspect it).
+(unique child of --base, default C:/Users/<you>/gce_test). Only that child is cleaned up (--keep to inspect it).
 It never touches the project you name: it clones it.
 """
 from __future__ import annotations
@@ -16,17 +16,15 @@ import argparse
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent.parent
 HARNESS = ENGINE / "test_harness"
-
-
-def rmtree(p: Path) -> None:
-    if p.exists():
-        subprocess.run(["cmd", "/c", "rmdir", "/s", "/q", str(p)], capture_output=True)
+sys.path.insert(0, str(ENGINE))
+from test_harness.setup_test import prepare_harness  # shared scaffold + harness prologue (also used by demo_studio.py)
 
 
 def main() -> int:
@@ -36,22 +34,18 @@ def main() -> int:
     ap.add_argument("--base", default=str(Path.home() / "gce_test"))
     ap.add_argument("--keep", action="store_true")
     a = ap.parse_args()
-    base = Path(a.base)
-    rmtree(base)
-    base.mkdir(parents=True)
-    if a.project:
-        src = Path(a.project).resolve()
-    else:  # scaffold a fresh project from the engine and commit it, so the test exercises the template itself
-        src = base / "src"
-        subprocess.run([sys.executable, str(ENGINE / "scripts" / "scaffold.py"), "--target", str(src), "--name", "Engine Test",
-                        "--pitch", "Orchestrator self-test.", "--lane-root", str(base)], check=True, capture_output=True)
-        for cmd in (["git", "init", "-q", "-b", "main"], ["git", "add", "-A"],
-                    ["git", "-c", "user.email=t@e", "-c", "user.name=t", "commit", "-q", "-m", "scaffold"]):
-            subprocess.run(cmd, cwd=src, check=True, capture_output=True)
-    orch = Path(a.orchestrator) if a.orchestrator else src / "orchestrator" / "orchestrator.py"
-    subprocess.run([sys.executable, str(HARNESS / "setup_test.py"), str(src), str(orch), str(base)], check=True,
-                   capture_output=True)
-    clone = base / "clone"
+    parent = Path(a.base).expanduser().resolve()
+    parent.mkdir(parents=True, exist_ok=True)
+    if a.keep:
+        base = Path(tempfile.mkdtemp(prefix="run-", dir=parent))
+        print(f"Keeping {base}")
+        return run_harness(a, base)
+    with tempfile.TemporaryDirectory(prefix="run-", dir=parent) as child:
+        return run_harness(a, Path(child))
+
+
+def run_harness(a: argparse.Namespace, base: Path) -> int:
+    _src, clone = prepare_harness(base, project=a.project, orchestrator=a.orchestrator)
     if not (clone / "project" / "tasks" / "T-010.md").exists():
         print("FAIL: harness clone was not built")
         return 1
@@ -87,8 +81,6 @@ def main() -> int:
     ok = all(c[1] for c in checks)
     for name, passed, detail in checks:
         print(f"  {'PASS' if passed else 'FAIL'}  {name}  ({detail})")
-    if not a.keep:
-        rmtree(base)
     print("ALL PASS" if ok else "SOME CHECKS FAILED")
     return 0 if ok else 1
 

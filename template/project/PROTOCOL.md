@@ -8,7 +8,7 @@ How the agents and the orchestrator work together. All agents read this.
 
 Code tasks are owned by **`coder`**. The orchestrator gives each lane a model from the `coders` list in `orchestrator/config.json` and **alternates models between attempts** when there is more than one, so a task one model fails gets a fresh pair of eyes. QA of a code task never goes to the model that wrote it.
 
-There is no human in the loop. Never ask questions or wait for a reply. When something is ambiguous, choose the option most consistent with the GDD, write it to `project/assumptions.md` (one line: date, task, assumption), and continue.
+There is no human in the loop. Never ask questions or wait for a reply. When something is ambiguous, choose the option most consistent with the GDD, write it to `project/assumptions.md` (one line: date, task, assumption), and continue. Only the quarterback may ask the owner, through `owner_decisions` in a plan, and only for what the GDD's decision ladder doesn't cover. The answer arrives later as an owner request.
 
 ## Task lifecycle
 
@@ -38,6 +38,7 @@ done | blocked | dropped
 | `project/assumptions.md` | any agent (append only) | Assumptions made instead of asking |
 | `project/PM_NOTES.md` | Claude | Running narrative for the human owner |
 | `project/OWNER_REQUESTS.md` | owner | Requests the quarterback must turn into tasks |
+| `project/decisions_open.json` | orchestrator | Questions asked of the owner and their answers (read-only for agents) |
 | `project/STATUS.md` | orchestrator | Live status page (not in git) |
 | `project/milestones/M#.md` | Claude | Milestone report |
 | `project/runs/T-###/a#/` | orchestrator + agents | Prompts, logs, screenshots, result JSON for each attempt (not in git) |
@@ -56,6 +57,7 @@ Each step's prompt names an exact output path. Write **valid JSON only** to that
 **QA** (`qa.json`):
 ```json
 {"verdict": "pass" | "fail", "summary": "...",
+ "criteria": [{"criterion": "exact acceptance text", "result": "pass" | "fail" | "untested", "evidence": "steps and observations"}],
  "issues": [{"severity": "blocker" | "major" | "minor", "description": "..."}],
  "tests_added": ["game/tests/..."],
  "out_of_scope_bugs": [{"title": "...", "description": "..."}]}
@@ -74,8 +76,13 @@ Fail only for blocker or major issues that are *within this task's acceptance cr
 {"summary": "...", "promote": ["T-###"],
  "new_tasks": [ <task objects> ],
  "update_tasks": [ {"id": "T-###", "<field>": "<value>"} ],
- "milestone_complete": "M1" | null, "project_complete": false}
+ "milestone_complete": "M1" | null, "project_complete": false,
+ "owner_decisions": [ {"question": "...", "context": "...", "options": ["...", "..."], "default": "A",
+                       "default_after_hours": 12, "blocks": ["T-###"]} ],
+ "cancel_decisions": ["D-#"]}
 ```
+`owner_decisions` and `cancel_decisions` are optional (quarterback only, see its role guide). Open decisions are in
+`project/decisions_open.json` (written by the orchestrator).
 
 **Task object** (for new tasks):
 ```json
@@ -86,7 +93,11 @@ Fail only for blocker or major issues that are *within this task's acceptance cr
 ```
 - `owner`: `coder` for code (the orchestrator picks the coding model per lane), `codex` for asset and qa tasks, `claude` for design tasks. Naming a specific coding agent from `coders` pins a code task's first attempt to it.
 - `skip_qa: true` (or a title starting with "Polish:", "Cleanup:", "Chore:") skips the QA step for small, low-risk tasks.
-- Updatable fields: title, description, acceptance, priority, depends_on, owner, type, scenario, milestone, skip_qa, and status (only to `backlog`, `ready` or `dropped`).
+- Updatable fields: title, description, acceptance, priority, depends_on, owner, type, scenario, milestone, skip_qa, gate, and status (only to `backlog`, `ready` or `dropped`).
+- `gate: true` marks a task that certifies its milestone (regression QA, export, final report; titles like these
+  count automatically). Fixes filed in the milestone before a gate starts are added to its `depends_on`.
+- `allow_duplicate: true` files a task even when an open task already names the same finding codes or title.
+- Bot, balance, soak and pacing tasks get a run budget in `acceptance` when they name none.
 
 ## Quality bar for any change
 

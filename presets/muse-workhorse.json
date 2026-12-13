@@ -1,0 +1,31 @@
+{
+  "_about": "Muse workhorse lineup (Zombie Siege resume, 2026-11-14): Claude plans and reviews, paid Muse Spark 1.3 contributor codes in every lane, Codex (Sol 6.1) does QA and all image-generated art. Gemini 3.8 Flash High, then free DeepSeek, cover coding when Muse fails. Art has no fallback (needs image generation; Meta models via OpenCode cannot generate images).",
+  "notes": "coder_1 (Muse) is pay-per-use on the Meta API account and runs in all lanes.",
+  "roles": {"quarterback": "quarterback", "qa": "qa_lead"},
+  "accounts": {
+    "anthropic": "Anthropic subscription",
+    "openai": "OpenAI subscription",
+    "google": "Google Antigravity (Gemini)",
+    "meta_api": "Meta API (pay-per-use)",
+    "opencode_free": "OpenCode free tier"
+  },
+  "agents": {
+    "quarterback": {"kind": "claude", "model": "claude-opus-5-5", "account": "anthropic"},
+    "qa_lead": {"kind": "codex", "model": "gpt-6.1-sol", "account": "openai"},
+    "coder_1": {"kind": "opencode", "model": "meta/muse-spark-1.3-contributor", "account": "meta_api"},
+    "coder_gemini": {"kind": "agy", "model": "gemini-3.8-flash-high", "account": "google"},
+    "coder_free": {"kind": "opencode", "model": "opencode/deepseek-v4.1-flash-free", "account": "opencode_free"}
+  },
+  "coders": ["coder_1"],
+  "paid": ["coder_1"],
+  "lanes": 3,
+  "fallback": {
+    "coder_1:*": ["coder_gemini", "coder_free"],
+    "coder_gemini:*": ["coder_1", "coder_free"],
+    "coder_free:*": ["coder_1", "coder_gemini"],
+    "qa_lead:qa": ["coder_gemini", "coder_1"],
+    "qa_lead:work-qa": ["coder_gemini", "coder_1"],
+    "qa_lead:work-asset": [],
+    "quarterback:*": ["qa_lead", "coder_1"]
+  }
+}

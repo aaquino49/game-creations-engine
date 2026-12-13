@@ -1,5 +1,180 @@
 # Changelog
 
+## Playable starter and tester preview (in development)
+
+- `gce init --starter glowline --yes` installs a playable puzzle campaign with a shared daily board.
+  A starter refuses nonempty folders. The CLI respects `init --project` and omits the private notification topic from its summary.
+- `gce check` runs agent-free Godot checks with named scenarios, optional captures, logs and a JSON report.
+  Startup checks now catch missing screenshots, script errors and missing test summaries.
+- `ops/package_preview.py` creates separate engine and game source ZIPs and an optional tested Windows build.
+
+## Studio floor additions (in development)
+
+- Mushroom Grove, Deep Sea Lab and Moonbase Cats are available in the dashboard and standalone viewer.
+  Each includes a new crew, team portraits, animated scenery and reduced-motion support.
+
+## Release workflow and upgrades (in development)
+
+- Task acceptance now shows per-criterion QA evidence, scenario, automated check status and the current
+  attempt's capture. Release review verifies the recorded screenshot digest.
+- Record Windows exports and scenario playtests with `gce builds`. Compare records in Office → Release.
+  `gce play --build ID` checks the executable and matching data pack before launching.
+- `gce release` and the Office review the same project tasks, approvals, owner decisions, QA and build freshness.
+- `gce upgrade` previews generated file changes. Apply and single-step rollback detect local edits.
+  Legacy projects can update recognized Office files only.
+
+## 1.9 project review (in development)
+
+- Timeline supports filtering by task and comparing screenshots across attempts with a pinned reference.
+  Each caption opens its task. Escape stops playback.
+- The task board supports local search, combined filters, sorting, progress by milestone and saved views.
+  Choose Watch task in the drawer to follow a task across reloads on this device.
+- Cards show unmet prerequisites and direct dependents. Missing dependencies and a dependency loop link
+  to the affected task. The board uses the same completion rules as the orchestrator for dependencies.
+- Export a Markdown project report from the board, or use `gce report` and `gce report --format json`
+  without running the Office. Reports and views leave the project files and task queue untouched.
+
+## 1.8 character updates (in development)
+
+- Robot, Cartoon and Food crews walk between desks and assigned lounge seats. They wave when selected,
+  blink on independent timers, rest between assignments and celebrate completion. Reduced motion skips travel.
+- Robots have colored shells, animated visors and matching portraits in the team list and inspector.
+- Classic and Zombie Siege share pixel portraits, work gestures and selection waves. Classic workers
+  sip coffee or nap on breaks. Siege workers walk back to their desks when assigned a job.
+  Five zombie designs have distinct strides and animated faces.
+
+## 1.7 (in development)
+
+- The management dashboard now includes all five Studio floor environments, an agent inspector for the
+  four themed scenes, and saved light and dark appearances. Robot office is the default.
+- Status counts open a filtered board. Board cards support keyboard activation. The inspector prioritizes a
+  lane assignment when the same agent is also planning.
+- Browser checks exercise environment changes, task details, status filters, saved preferences and
+  read-only versus manage controls on a temporary project.
+
+## 1.6.1 (unreleased)
+
+- Retry patches preserve raw Git output. The orchestrator verifies snapshots before resetting a checkout and
+  checks the restored tree after conflicts. A failed retry recovery or an unexpected error with unsaved lane
+  changes requests STOP. Inspect project/runs/_errors and the task's rebase_work.patch before resuming.
+- The dummy orchestration test creates a private run directory inside --base and preserves its siblings.
+- Office demo tasks, approvals and totals share scene data. Graph Fit shows the entire dependency map with
+  tap-to-zoom. Compact navigation, snapping board columns and pinned table labels improve phone layouts.
+- Office reads size-limited POST bodies before returning demo or read-only errors to avoid Windows connection
+  resets. Run `python ops/test_office_browser.py` with Playwright and Chromium for the optional browser checks.
+
+From the Gambit setup (2026-12-03): silent-agent watchdog. `run_proc(..., silent_kill_s=)` kills an OpenCode agent that
+prints nothing for `silent_kill_minutes` (config, default 10); the agent loop logs `HUNG <agent>` and parks it for
+`hung_park_minutes` (default 30) so the fallback chain takes over instead of retrying the hung model.
+`ops/probe_models.py` kills the whole process tree on its 150 s timeout (a hung OpenCode probe used to block for 27+ min).
+
+## 1.6.0
+
+From the Zombie Siege retrospective (2026-11-17):
+- **Owner decisions from the phone.** The planner asks through plan.json `owner_decisions`. The orchestrator sends
+  the question as an urgent ntfy alert with one button per option. A tap posts the answer to a private reply topic
+  (`notify.reply_topic`), which the orchestrator polls, so no server or open port is needed. Only the tasks the
+  decision `blocks` wait. Reminders come every 4 h outside quiet hours, an optional recommended default applies
+  after `default_after_hours`, and answers land in decisions.md and OWNER_REQUESTS.md and trigger a plan.
+  Also `gce decide`, `orchestrator.py --test-decision`, and `notify.token`/`notify.server` for a protected or
+  self-hosted ntfy. State lives in `project/decisions_open.json`.
+- **Planner guard rails.** New tasks whose finding codes (A6-002, R17-001) or title match an open task are skipped.
+  Similar titles are flagged as "Task lint" in the PLAN prompt. Fix tasks are added to their milestone's
+  not-yet-started gates (regression QA, export, release, final report, or `"gate": true`), with cycle protection.
+  New `allow_duplicate` and `gate` task fields, and `auto_gate` config.
+- **Bounded measurement tasks.** Bot/balance/soak/pacing tasks get a default run budget when their brief has none
+  (`run_budget`) and the longer `measure_timeout_minutes` (90).
+- **Status without asking.** STATUS.md shows remaining tasks per milestone, the recent pace and an ETA, plus open
+  decisions. A digest goes to the phone at `notify.digest_hours` (08:00, 20:00).
+- **Capacity in planning.** The PLAN prompt shows usage limits and Codex's 5-hour/weekly usage.
+  `gce preflight` checks each role/step's fallback rule, the topics, capacity and the project's engine version.
+- **Templates.** GDD Pacing targets and Decision ladder sections, bot-before-balance gate, one concern per task and
+  run budgets in the briefs guide and quarterback role, and interview questions for targets, ladder, per-step
+  fallbacks and capacity.
+
+## 1.5.0 (unreleased)
+
+From the Zombie Siege resume (2026-11-14): `brief_areas()` gives tests-only briefs their test files as lane areas and
+resolves bare file names against the nearest earlier path on the same line, so such tasks no longer block every
+other lane (tests/test_brief_areas.py). New preset `muse-workhorse` (Claude QB, Codex QA/art, paid Muse in all lanes,
+Gemini and free DeepSeek as coding fallback).
+
+Web games and Gemini. `"checks": "web"` in a project's `orchestrator/config.json` makes `run_checks()` call
+`node game/tools/check.mjs build|test|smoke|shot` (TypeScript type-check + Vite build, Vitest with a
+`TESTS: N passed, M failed` line, a Playwright smoke run and a scenario screenshot in headless Edge) instead of Godot;
+any `error TS####` or `ERROR:` line fails the attempt. Briefs may name `.ts/.tsx/.mjs/.css/.html/.svg/.webmanifest`
+files for lane overlap, and `game/src/dev/scenarios/` is a shared folder. New agent kind `agy:<model>` runs Gemini
+through the Antigravity CLI (`agy -p ... --print-timeout 50m`). New preset `gemini-web` (Claude QB, Codex QA/art,
+Gemini coder, paid Muse cover). First used by Pocket Pals (a Tamagotchi-style PWA); its `game/` skeleton is the
+reference web scaffold.
+From the Pocket Pals run: usage-limit sleeps yield to RESTART; tasks no agent can start are DEFERred back to ready; lane A
+claims only startable work; WAITING event instead of idle alarms; DEFER no longer pins a task to lane A; shared
+read-only references (the art style reference) don't count as lane overlap; supervisor reloads itself on code change;
+`game/src/assets/ASSET_INDEX.md` merges with union.
+
+## 1.4.0
+
+One command to set up, start and steer a game: `gce` (`gce.py` at the engine root,
+installed as `gce.cmd` by `setup.py` into Python's scripts folder or WindowsApps).
+`gce init [DIR]` asks 4 questions (name, pitch, team preset with runnable marks,
+art `generated`/`placeholder`), scaffolds via `scaffold()`, writes
+`project/KICKOFF.md`, and makes the `M0 scaffold (gce init)` commit; it refuses
+non-empty folders. `gce start` runs the README section 4 checks (import, tests,
+smoke, screenshot unless `--fast`), refuses a dirty tree unless `--commit`,
+launches `start.bat`/`supervise.bat` in minimized consoles when their team is down,
+and reuses or starts The Office (`project/.gce/office.json`, `project/.gce/`
+git-ignored). Day-to-day: `gce stop [--all]` (`--now` explains the hard stop),
+`gce status`, `gce office`, `gce ask "TEXT"` (Office-format `OWNER_REQUESTS.md` +
+`PLAN_NOW`), `gce play`, `gce demo [args]`, `gce doctor`, `gce go` (approve the
+kickoff plan). README Quick start is the 4-line `setup.py`/`gce init`/`gce start`
+block plus `ask`/`stop`/Themes; the skill scaffolds with `gce init`/`gce start`.
+
+gce-2: the AI writes the kickoff plan; adopt an existing Godot game. The
+orchestrator runs a kickoff plan first when `project/KICKOFF.md` exists
+(`kickoff: turn project/KICKOFF.md into the game plan` + extra prompt section),
+writes `GDD.md`/`ART_GUIDE.md` (from new `GDD_TEMPLATE.md`/`ART_GUIDE_TEMPLATE.md`),
+fills `ARCHITECTURE.md` SETUP sections, and queues M1 (adopt mode reads the existing
+game first); `board["kickoff"]` goes `waiting` then `done` behind the `kickoff_review`
+gate (`project/KICKOFF_OK`, `gce go`, 10 s steps honouring STOP/RESTART). The Office
+shows `kickoff` planning/waiting banners (manage-mode Approve button posts
+`kickoff_ok`), lists the new docs in Notes, and demos `?scene=kickoff`.
+`test_harness/setup_test.py --kickoff` + `dummy_agent` kickoff stubs and
+`ops/demo_studio.py --kickoff` exercise it. `gce init` adopts Godot folders (up to 2
+levels, one `project.godot` only) onto `--branch` (`ai-team`, `--git-init` for
+non-repos) via `git mv` to `game/`, template copy minus `game/`, `.gitignore` merge,
+engine test runner + `default.gd` + `DevTools` fallback (`game/gce/dev_tools.gd`,
+`DevTools`/`GCEDevTools` autoload, byte-identical `project.godot` edit), and the
+"Adopt into the Game Creations Engine" commit. README gains "Adopt an existing game";
+the skill offers adoption. `dev_tools.gd` quits without the `Game` autoload.
+
+## 1.3.0 (2026-10-24)
+
+Themes carry live data now: the themed page (`/themes/`) polls The Office through
+`live.js` (`mapState` + `startLive`), the `themes.js` registry holds the Cartoon,
+Robot and Food offices, and adding a theme is two steps (renderer module + one
+registry entry). The themes README is rewritten for its new home under The Office.
+
+Teams anyone can run: `presets/claude-only.json` (one Claude subscription, 2 lanes)
+and `presets/free.json` (OpenCode free tier only, 2 lanes), each with cost/trade-off
+`_about` and a `notes` line about image-generated art waiting without Codex.
+`scaffold.py` takes bare preset names, `--list-presets` prints each name with its
+first `_about` sentence, and unknown names list what exists.
+
+Demo studio: `python ops/demo_studio.py` runs a real orchestrator with dummy agents
+and fake Godot on a realistic 24-task demo board (no accounts, no models, no Godot),
+with The Office open read-only (`/` and `/themes/?view=robots`). The scaffold +
+harness prologue lives in `test_harness/setup_test.py` now (`prepare_harness`,
+`--tasks N`, `--titles demo`), shared with `test_orchestrator.py`; `dummy_agent.py`
+sleeps scale with `DUMMY_AGENT_SLOW`.
+
+Setup per preset: `python setup.py --preset NAME` requires only git, Godot (unless
+the preset opts out) and the CLIs the preset's agent kinds use; without `--preset`
+the check is unchanged plus a final "Presets you can run now: ..." line. `--demo`
+also prints the `/themes/` URL and the `demo_studio.py` hint.
+
+Portability guard: `tests/test_portable.py` fails tracked text files with absolute
+per-user paths or personal Gmail addresses.
+
 ## 1.2.1 (unreleased)
 
 Office zones: the work floor, planning office and break room are separate zones with

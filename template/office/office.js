@@ -233,7 +233,7 @@ const now = () => performance.now() / 1000;
 function route(a, b) { return OL.route(L, a, b); }
 
 function makeChar(id, agent, idx, x, y) {
-  return { id, agent, sprite: makeSprite(agent, idx), x, y, path: [], mode: "stand", targetKey: "", targetMode: "stand",
+  return { id, agent, index:idx, sprite: makeSprite(agent, idx), x, y, path: [], mode: "stand", targetKey: "", targetMode: "stand",
     facing: 1, leaving: false, idleUntil: 0, say: null, bubble: null, seed: Math.random() * 10 };
 }
 function goTo(ch, spot, mode, key) {
@@ -260,7 +260,23 @@ function updateChar(ch, dt) {
   }
 }
 
+function greetClassic(id) {
+  for (const ch of chars.values()) if (ch.agent === id) ch.greetUntil = now() + 1.35;
+}
+cvs.addEventListener("click", e => {
+  const box = cvs.getBoundingClientRect();
+  const x = (e.clientX-box.left)*W/box.width, y = (e.clientY-box.top)*H/box.height;
+  const hit = [...chars.values()].filter(ch => {
+    const floor = ch.mode === "floor";
+    return Math.abs(x-ch.x) <= (floor ? 14 : 10) && y <= ch.y+3 && y >= ch.y-(floor ? 15 : 25);
+  }).sort((a,b) => b.y-a.y)[0];
+  if (hit) studio.inspect(hit.agent);
+});
 function drawChar(ch, t) {
+  if (studio.pixelArt) {
+    studio.pixelArt.drawClassic(ctx,ch,t,reducedMotion.matches,ch.agent===studio.selected);
+    return;
+  }
   const s = ch.sprite, w = s.width, h = s.height;
   let x = ch.x - w / 2, y = ch.y - h;
   if (!reducedMotion.matches) {
@@ -279,8 +295,23 @@ function drawChar(ch, t) {
     return;
   }
   ctx.save();
-  if (ch.facing < 0) { ctx.translate(Math.round(x) + w, Math.round(y)); ctx.scale(-1, 1); ctx.drawImage(s, 0, 0); }
-  else ctx.drawImage(s, Math.round(x), Math.round(y));
+  const flip = ch.facing < 0;
+  ctx.translate(Math.round(x) + (flip ? w : 0), Math.round(y));
+  if (flip) ctx.scale(-1, 1);
+  if (ch.mode === "walk" && !reducedMotion.matches) {
+    // Keep the torso steady and alternate the boots on the original pixel grid.
+    const stride = Math.round(Math.sin(t * 15 + ch.seed));
+    const mid = Math.floor(w/2);
+    ctx.drawImage(s,0,0,w,h-4,0,0,w,h-4);
+    ctx.drawImage(s,0,h-4,mid,4,0,h-4-Math.max(0,stride),mid,4);
+    ctx.drawImage(s,mid,h-4,w-mid,4,mid,h-4-Math.max(0,-stride),w-mid,4);
+  } else ctx.drawImage(s, 0, 0);
+  if (ch.mode === "sit" && ch.typing && !reducedMotion.matches) {
+    const tap = Math.round(Math.sin(t*17+ch.seed));
+    ctx.fillStyle = "#f9cda5";
+    ctx.fillRect(w-4,h-7+tap,2,2);
+    ctx.fillRect(3,h-7-tap,2,2);
+  }
   ctx.restore();
   if (ch.holding && ch.mode !== "walk") blit(R.mug, ch.x + (ch.facing < 0 ? -w / 2 - 4 : w / 2 - 4), ch.y - 11, ch.facing < 0);
 }
@@ -340,7 +371,10 @@ function spotFor(job) {
 let SPEND_SET = new Set(); // agents parked by SPEND CAP (from events text) — 💸 instead of 💤
 function applyState(st) {
   const firstLayout = !L;
+  const sceneChanged = st.demo && st.scene !== STATE?.scene;
   STATE = st;
+  if (sceneChanged && VIEW === "graph") refreshGraph();
+  if (sceneChanged && VIEW === "board") refreshBoard(true);
   if (firstLayout || deskInfo.length !== st.lanes.length) {
     buildLayout(st.lanes.length);
     for (const ch of chars.values()) { ch.targetKey = ""; ch.idleKey = ch.napKey = null; }
@@ -380,7 +414,7 @@ function applyState(st) {
     ch.leaving = true; ch.targetKey = "door"; ch.targetMode = "stand";
     ch.path = route(ch, DOOR); ch.mode = "walk"; ch.bubble = null; ch.say = null;
   }
-  const napTaken = new Set([...chars.values()].filter(c => want.get(c.id)?.nap && c.napKey).map(c => c.napKey));
+  const napTaken = new Set([...chars.values()].filter(c => (want.get(c.id)?.nap || want.get(c.id)?.benched) && c.napKey).map(c => c.napKey));
   const idleTaken = new Set([...chars.values()].filter(c => want.get(c.id)?.idle && c.idleKey).map(c => c.idleKey));
   for (const [id, plan] of want) {
     let ch = chars.get(id);
@@ -394,28 +428,30 @@ function applyState(st) {
     ch.leaving = false;
     ch.label = shortName(plan.agent) + (id.includes("#") ? " ×" + id.split("#")[1] : "");
     ch.holding = false; ch.typing = false;
+    ch.activity = ({qa:"testing", review:"reviewing", plan:"planning", work:"coding"})[plan.job?.step];
+    ch.previousTask = ch.task;
+    ch.task = plan.job?.task || null;
     if (plan.job) {
       ch.bubble = plan.bubble; ch.say = null; ch.typing = true; ch.napKey = ch.idleKey = null;
       place(ch, plan.spot, plan.spot.mode, plan.spot.key);
-    } else if (plan.benched) {
-      ch.say = null; ch.typing = false;
-      ch.bubble = { text: "🪑 benched", cls: "nap", title: `${shortName(plan.agent)} is benched (sitting out)` };
-      ch.idleKey = ch.napKey = null;
-      place(ch, { x: 214 + (plan.idx % 3) * 16, y: 78 + (plan.idx % 2) * 6 }, "couch", "bench:" + plan.agent);
-    } else if (plan.nap) {
+    } else if (plan.nap || plan.benched) {
       ch.say = null;
-      const isSpend = SPEND_SET.has(plan.agent);
-      const emo = plan.nap.state === "limited" ? (isSpend ? "💸" : "💤") : "🔌";
-      ch.bubble = { text: plan.nap.state === "limited" ? `${emo} back ~${plan.nap.until}` : `🔌 down ~${plan.nap.until}`, cls: "nap",
-                    title: `${shortName(plan.agent)} is ${plan.nap.state === "limited" ? (isSpend ? "parked by spend cap" : "rate-limited") : "unavailable (provider down)"} until about ${plan.nap.until}` };
+      if (plan.benched) {
+        ch.bubble = { text:"🪑 benched", cls:"nap", title:`${shortName(plan.agent)} is benched (sitting out)` };
+      } else {
+        const isSpend = SPEND_SET.has(plan.agent);
+        const emo = plan.nap.state === "limited" ? (isSpend ? "💸" : "💤") : "🔌";
+        ch.bubble = { text: plan.nap.state === "limited" ? `${emo} back ~${plan.nap.until}` : `🔌 down ~${plan.nap.until}`, cls: "nap",
+                      title: `${shortName(plan.agent)} is ${plan.nap.state === "limited" ? (isSpend ? "parked by spend cap" : "rate-limited") : "unavailable (provider down)"} until about ${plan.nap.until}` };
+      }
       ch.idleKey = null;
       if (!ch.napKey) {
-        const seat = NAP_SEATS.map((s, i) => ["seat" + i, s]).find(([k]) => !napTaken.has(k))
+        const seat = [0,2,4,1,3,5].map(i => ["seat" + i, NAP_SEATS[i]]).find(([k]) => !napTaken.has(k))
                   || NAP_FLOOR.map((s, i) => ["floor" + i, s]).find(([k]) => !napTaken.has(k)) || ["floor0", NAP_FLOOR[0]];
         ch.napKey = seat[0]; napTaken.add(seat[0]);
       }
       const seat = ch.napKey.startsWith("seat") ? NAP_SEATS[+ch.napKey.slice(4)] : NAP_FLOOR[+ch.napKey.slice(5)];
-      place(ch, { x: seat[0], y: seat[1] }, ch.napKey.startsWith("seat") ? "couch" : "floor", "nap:" + ch.napKey);
+      place(ch, { x: seat[0], y: seat[1] }, ch.napKey.startsWith("seat") ? "couch" : "floor", (plan.benched?"bench:":"nap:") + ch.napKey);
     } else {
       ch.bubble = null; ch.napKey = null;
       if (!ch.idleKey || ch.targetKey.startsWith("desk") || ch.targetKey === "plan" || ch.targetKey === "boss" || ch.targetKey.startsWith("nap")) {
@@ -489,8 +525,10 @@ function effect(ev) {
   const deskOf = lane => (lane && L) ? L.desks[laneDesk(lane)] : null;
   const laneOfTask = task => (STATE.lanes.find(l => l.task === task) || {}).lane || ev.lane;
   if (ev.kind === "done") {
+    for (const ch of chars.values()) if (ev.task && (ch.task === ev.task || ch.previousTask === ev.task)) ch.cheerUntil = t+1.5;
     const d = deskOf(ev.lane); if (d) { confetti(d.cx, d.by - 14); floatText(`✓ ${ev.task} done!`, d.cx, d.by - 26); }
   } else if (ev.kind === "milestone" || ev.kind === "complete") {
+    for (const ch of chars.values()) ch.cheerUntil = t+1.5;
     bannerFlash = { text: ev.kind === "complete" ? "🎉 Project complete!" : "🏆 " + ev.text.replace(/^MILESTONE\s*/, ""), until: t + 9 };
     for (let i = 0; i < 6; i++) setTimeout(() => confetti(30 + Math.random() * 260, 40 + Math.random() * 60, 50, 1.5), i * 300);
     renderBanner();
@@ -533,7 +571,7 @@ function drawScene(t) {
   for (const p of L.props) items.push({ s: p.sort, f: () => blit(p.r, p.x, p.y) });
   L.pairs.forEach(p => items.push({ s: p.y + 31, f: () => drawDeskPair(p, t) }));
   for (const ch of chars.values()) {
-    const s = ch.mode === "sit" && !ch.path.length ? ch.y + 4.5 : ch.mode === "couch" ? ch.y + 1 : ch.y;
+    const s = ch.mode === "sit" && !ch.path.length ? ch.y + 4.5 : ch.mode === "couch" ? ch.y + 7 : ch.y;
     items.push({ s, f: () => drawChar(ch, t) });
   }
   for (const p of Object.values(pets)) items.push({ s: p.y, f: () => drawPet(p, t) });
@@ -646,11 +684,12 @@ function drawOverlay(t) {
   });
   for (const ch of chars.values()) {
     if (ch.leaving && ch.path.length === 0) continue;
-    const h = ch.sprite.height;
+    const h = studio.pixelArt ? 27 : ch.sprite.height;
     const top = ch.mode === "couch" ? ch.y - (h - 7) : ch.mode === "floor" ? ch.y - 14 : ch.y - h;
     const deskIdx = ch.targetKey.startsWith("desk") ? +ch.targetKey.slice(4) : -1;
     const stagger = deskIdx >= 0 && deskIdx % 2 === 0 ? -Math.max(8, 44 / scale) : 0;
-    ov("tag" + ch.id, "tag" + (ch.id === pinnedCh ? " pinned" : ""), ch.label || ch.id, ch.x, ch.y + 1);
+    const tagY = deskIdx >= 0 && !ch.path.length ? Math.min(ch.y + 1, L.desks[deskIdx].plate[1] - 16 / scale) : ch.y + 1;
+    ov("tag" + ch.id, "tag" + (ch.id === pinnedCh ? " pinned" : ""), ch.label || ch.id, ch.x, tagY);
     bindTag(ovEls.get("tag" + ch.id), ch.id, (ch.label || ch.id) + (ch.bubble ? ": " + (ch.bubble.title || ch.bubble.text) : ""));
     if (ch.say && ch.say.until > t) ov("say" + ch.id, "bubble chat", ch.say.text, ch.x, top - 3);
     else if (ch.bubble && !ch.path.length && (ch.id === hoverCh || ch.id === pinnedCh)) ov("b" + ch.id, "bubble " + ch.bubble.cls, ch.bubble.text, ch.x, top - 3 + stagger, ch.bubble.title);
@@ -679,20 +718,32 @@ function drawOverlay(t) {
 
 function renderBanner() {
   const t = now();
-  let text = "", dim = false;
+  let text = "", dim = false, kickoffBtn = null;
   if (connectionError) { text = STATE ? "Connection lost · showing last reported activity" : "Office server offline · reconnecting…"; dim = true; }
   else if (STATE && !STATE.configured) { text = "No team configured yet"; dim = true; }
   else if (bannerFlash && bannerFlash.until > t) text = bannerFlash.text;
   else if (STATE) {
-    if (STATE.orchestrator === false) { text = STATE.flags.includes("STOP") ? "Office closed (stopped by the owner)" : "Office closed: the team is offline"; dim = true; }
+    if (STATE.kickoff === "planning") { text = "Writing the game plan from your kickoff brief…"; }
+    else if (STATE.kickoff === "waiting") {
+      text = "Game plan ready: review it in Notes" + (STATE.manage ? "" : " (run `gce go` to approve)");
+      if (STATE.manage) kickoffBtn = "approve";
+    }
+    else if (STATE.orchestrator === false) { text = STATE.flags.includes("STOP") ? "Office closed (stopped by the owner)" : "Office closed: the team is offline"; dim = true; }
     else if (STATE.complete) text = "🎉 Project complete!";
     else if (STATE.flags.includes("STOP")) text = "Closing up after the current step";
     else if (STATE.flags.includes("RESTART")) text = "Reloading between tasks…";
     else if (STATE.flags.includes("PLAN_NOW")) text = "📝 The owner asked for a plan";
   }
-  bannerEl.hidden = !text;
+  bannerEl.hidden = !text && !kickoffBtn;
   bannerEl.textContent = text;
   bannerEl.classList.toggle("dim", dim);
+  if (kickoffBtn && !bannerEl.querySelector("button")) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = "Approve plan";
+    b.setAttribute("aria-label", "Approve plan");
+    b.addEventListener("click", e => runAction(e.target, "api/control", { action: "kickoff_ok" }));
+    bannerEl.append(" ", b);
+  }
 }
 
 const TICK = {
@@ -707,26 +758,31 @@ const TICK = {
   restart: () => "🔄 reloading", boot: () => "🌅 office opened",
 };
 let tickerSeen = -1;
+function paintClassicPortrait(av, id, idx) {
+  const sp = makeSprite(id, idx);
+  av.width = 15; av.height = 23;
+  av.getContext("2d").drawImage(sp, Math.floor((15 - sp.width) / 2), 23 - sp.height);
+}
 function renderSide(st) {
-  document.getElementById("game").textContent = (st.game || "The Office") + " · The Office";
+  boardTools.selectProject(st.demo ? "demo" : st.game || location.pathname);
+  document.getElementById("game").textContent = st.game || "The Office";
   document.title = (st.game || "Game") + " · The Office";
   const pill = document.getElementById("pill");
-  document.getElementById("subtitle").textContent = st.demo ? "demo · simulated activity" : "the AI team, live";
+  document.getElementById("subtitle").textContent = st.demo ? "Demo · simulated activity" : st.manage ? "Studio management" : "Studio · read only";
   document.getElementById("demoControl").hidden = !st.demo;
   document.getElementById("hint").textContent = st.demo
     ? "Demo only · no agents are running. Choose a scene or watch the auto tour."
     : !st.configured ? "Launch office.bat --demo to preview, or use --project with a scaffolded game folder."
     : st.orchestrator == null ? "Process status is unverified. Showing the project's last reported activity."
     : "Hover or tap a worker or lane plate for details; click to pin it. Closing this window never affects the team.";
-  const working = st.jobs.length;
+  const working = new Set(st.jobs.map(j => j.agent)).size;
   if (!st.configured) { pill.textContent = "awaiting a team"; pill.className = "pill off"; }
   else if (st.orchestrator === false) { pill.textContent = "office closed"; pill.className = "pill off"; }
   else if (st.complete) { pill.textContent = "project complete"; pill.className = "pill ok"; }
   else if (st.orchestrator == null) { pill.textContent = "status unverified"; pill.className = "pill warn"; }
   else if (st.flags.includes("STOP") || st.flags.includes("RESTART")) { pill.textContent = st.flags.includes("STOP") ? "closing up" : "reloading"; pill.className = "pill warn"; }
   else { pill.textContent = `${working} at work`; pill.className = "pill ok"; }
-  const c = st.counts || {};
-  document.getElementById("counts").textContent = `${c.done || 0} done · ${c.in_progress || 0} in progress · ${(c.ready || 0) + (c.backlog || 0)} to go`;
+  studio.update(st);
 
   // milestones
   const ol = document.getElementById("milestones");
@@ -763,9 +819,7 @@ function renderSide(st) {
       window: "looking out the window", fridge: "raiding the fridge", plant: "watering the plant" })[ch && ch.idleSpot] || "taking a break"; }
     li.className = "member" + (away ? " away" : "");
     const av = document.createElement("canvas");
-    const sp = makeSprite(a.id, idx);
-    av.width = 15; av.height = 23;
-    av.getContext("2d").drawImage(sp, Math.floor((15 - sp.width) / 2), 23 - sp.height);
+    if (!studio.portrait(av, idx)) paintClassicPortrait(av, a.id, idx);
     const info = document.createElement("div");
     const name = document.createElement("div"); name.className = "name"; name.textContent = shortName(a.id);
     if (a.coder) { const b = document.createElement("span"); b.className = "badge"; b.textContent = "coder"; name.appendChild(b); }
@@ -826,6 +880,7 @@ function emptyItem(list, text) {
 
 function fit() {
   if (!L) return;
+  if (!studio.classic()) { stage.style.width = "100%"; return; }
   const wrapW = stageWrap.clientWidth;
   const availH = Math.max(240, window.innerHeight - 140);
   let s = Math.min(wrapW / W, availH / H);
@@ -847,8 +902,10 @@ function frame() {
       const p = particles[i]; p.vy += 90 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
       if (p.life <= 0 || p.y > H) particles.splice(i, 1);
     }
-    drawScene(t);
-    drawOverlay(t);
+    if (VIEW === "office" && studio.classic()) {
+      drawScene(t);
+      drawOverlay(t);
+    }
     if (bannerFlash && bannerFlash.until < t) { bannerFlash = null; renderBanner(); }
   }
   requestAnimationFrame(frame);
@@ -1045,22 +1102,23 @@ wireManage();
 // ------------------------------------------------------------------ phase 2: views, drawer, timeline, board/graph, actions
 let VIEW = "office";
 try { VIEW = localStorage.getItem("officeView") || "office"; } catch (e) {}
-if (["office", "board", "graph", "stats", "notes", "settings"].includes(DEEP.get("view"))) VIEW = DEEP.get("view");
+if (["office", "board", "graph", "stats", "notes", "release", "settings"].includes(DEEP.get("view"))) VIEW = DEEP.get("view");
 function setView(v) {
   VIEW = v;
   try { localStorage.setItem("officeView", v); } catch (e) {}
-  for (const [id, name] of [["viewOffice", "office"], ["viewBoard", "board"], ["viewGraph", "graph"], ["viewStats", "stats"], ["viewNotes", "notes"], ["viewSettings", "settings"]]) {
+  for (const [id, name] of [["viewOffice", "office"], ["viewBoard", "board"], ["viewGraph", "graph"], ["viewStats", "stats"], ["viewNotes", "notes"], ["viewRelease", "release"], ["viewSettings", "settings"]]) {
     const b = document.getElementById(id);
     if (!b) continue;
     b.classList.toggle("on", VIEW === name);
     b.setAttribute("aria-pressed", VIEW === name ? "true" : "false");
   }
-  document.getElementById("stage").style.display = VIEW === "office" ? "" : "none";
-  document.getElementById("hint").style.display = VIEW === "office" ? "" : "none";
+  studio.show(VIEW === "office");
   document.getElementById("boardView").hidden = VIEW !== "board";
   document.getElementById("graphView").hidden = VIEW !== "graph";
   document.getElementById("statsView").hidden = VIEW !== "stats";
   document.getElementById("notesView").hidden = VIEW !== "notes";
+  document.getElementById("releaseView").hidden = VIEW !== "release";
+  if (VIEW === "release") releasePanel.refresh();
   const _sv = document.getElementById("settingsView");
   if (_sv) _sv.hidden = VIEW !== "settings";
   if (VIEW === "board") refreshBoard();
@@ -1074,15 +1132,21 @@ document.getElementById("viewBoard").addEventListener("click", () => setView("bo
 document.getElementById("viewGraph").addEventListener("click", () => setView("graph"));
 document.getElementById("viewStats").addEventListener("click", () => setView("stats"));
 document.getElementById("viewNotes").addEventListener("click", () => setView("notes"));
+document.getElementById("viewRelease").onclick = () => setView("release");
 try { const _vs = document.getElementById("viewSettings"); if (_vs) _vs.addEventListener("click", () => setView("settings")); } catch (e) {}
 
 let BOARD_CACHE = null, CMD_CACHE = { pending: [], done: [] };
-async function fetchBoard() {
+function sceneQuery() {
+  return STATE?.demo ? "?scene=" + encodeURIComponent(STATE.scene) : "";
+}
+async function fetchBoard(report = false) {
   try {
-    const r = await fetch("api/board", { cache: "no-store" });
-    if (r.ok) BOARD_CACHE = await r.json();
+    const params = new URLSearchParams(sceneQuery());
+    if (report) params.set("report", "1");
+    const r = await fetch("api/board?" + params, { cache: "no-store" });
+    if (r.ok) return BOARD_CACHE = await r.json();
   } catch (e) {}
-  return BOARD_CACHE;
+  return report ? null : BOARD_CACHE;
 }
 async function fetchCommands() {
   if (!STATE || !STATE.manage) return CMD_CACHE;
@@ -1123,6 +1187,7 @@ const $d = id => document.getElementById(id);
 function openDrawer(tid, tab) {
   if (!/^T-\d+$/.test(tid)) return;
   drawerTask = tid;
+  boardTools.updateWatch();
   // default tab: Live if running with a log, else keep/brief
   let lane = STATE && STATE.lanes ? STATE.lanes.find(l => l.task === tid && l.log) : null;
   drawerTab = tab || (lane ? "live" : (drawerTab === "live" ? "brief" : drawerTab));
@@ -1140,11 +1205,11 @@ $d("drawerX").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if (!$d("lightbox").hidden) $d("lightbox").hidden = true;
-    else if (!$d("timeModal").hidden) $d("timeModal").hidden = true;
+    else if (!$d("timeModal").hidden) { $d("timeModal").hidden = true; stopPlay(); }
     else if (!$d("addModal").hidden) $d("addModal").hidden = true;
     else if (!$d("drawer").hidden) closeDrawer();
   }
-  if (!$d("timeModal").hidden) {
+  if (!$d("timeModal").hidden && !e.target.matches?.("input,select")) {
     if (e.key === "ArrowRight") timeStep(1);
     if (e.key === "ArrowLeft") timeStep(-1);
   }
@@ -1170,13 +1235,16 @@ function showPane() {
 }
 async function loadDrawer(keepScroll) {
   if (!drawerTask) return;
+  const requested = drawerTask;
   const sc = $d("dBody").scrollTop;
   let data;
   try {
-    const r = await fetch("api/task/" + encodeURIComponent(drawerTask), { cache: "no-store" });
+    const r = await fetch("api/task/" + encodeURIComponent(drawerTask) + sceneQuery(), { cache: "no-store" });
+    if (requested !== drawerTask) return;
     if (!r.ok) { if (r.status === 404) { toast("Task not found"); closeDrawer(); } return; }
     data = await r.json();
   } catch (e) { return; }
+  if (requested !== drawerTask) return;
   paintDrawer(data);
   if (keepScroll) $d("dBody").scrollTop = sc;
   markPending();
@@ -1202,8 +1270,42 @@ function paintDrawer(d) {
     return b;
   }));
   $d("dBrief").textContent = d.brief || "(no brief)";
-  $d("dAccept").replaceChildren(...(d.acceptance || []).map(a => {
-    const li = document.createElement("li"); li.textContent = a; return li;
+  const proof = d.evidence, panel = $d("taskEvidence");
+  panel.replaceChildren();
+  if (proof) {
+    const heading = document.createElement("strong");
+    heading.textContent = proof.attempt ? "Attempt " + proof.attempt + " · " + proof.scenario : "Awaiting first attempt";
+    const summary = document.createElement("p");
+    summary.textContent = ["Checks " + proof.checks, "QA " + proof.qa, proof.tests].filter(Boolean).join(" · ");
+    panel.append(heading, summary);
+    if (proof.shot) {
+      const preview = document.createElement("button"), img = document.createElement("img");
+      img.src = "api/file?path=" + encodeURIComponent(proof.shot);
+      img.alt = "Enlarge " + proof.scenario + " screenshot";
+      preview.append(img);
+      preview.onclick = () => { $d("lightImg").src = img.src; $d("lightbox").hidden = false; };
+      panel.append(preview);
+    }
+  }
+  $d("dAccept").replaceChildren(...(d.acceptance || []).map((a,i) => {
+    const li = document.createElement("li"), badge = document.createElement("strong");
+    const row = proof?.criteria[i];
+    badge.textContent = row?.result || "untested";
+    badge.className = "proof " + badge.textContent;
+    li.append(badge, (i+1) + ". " + a);
+    if (row?.evidence) {
+      const p = document.createElement("p");
+      p.textContent = row.evidence;
+      li.append(p);
+    }
+    for (const test of (d.playtests || []).filter(t => t.criterion === a)) {
+      const line = document.createElement("p"), badge = document.createElement("strong");
+      badge.className = "proof " + test.result;
+      badge.textContent = test.result;
+      line.append(badge, [test.name, test.build, test.scenario, test.note].join(" · "));
+      li.append(line);
+    }
+    return li;
   }));
   if (!(d.acceptance || []).length) $d("dAccept").replaceChildren(Object.assign(document.createElement("li"), { textContent: "No acceptance criteria.", className: "muted" }));
   // attempts
@@ -1375,53 +1477,82 @@ $d("dDrop").addEventListener("click", e => {
 const STATUSES = ["backlog", "ready", "in_progress", "blocked", "done", "dropped"];
 const ST_COLOR = { backlog: "#94a3b8", ready: "#38bdf8", in_progress: "#f59e0b", blocked: "#ef4444", done: "#22c55e", dropped: "#64748b" };
 const TYPE_ICON = { code: "💻", asset: "🎨", design: "📐", qa: "🎮" };
-let boardMsFilter = "", showAllDone = false;
-$d("boardFilter").addEventListener("change", e => { boardMsFilter = e.target.value; refreshBoard(true); });
-async function refreshBoard(keep) {
-  const b = await fetchBoard();
-  if (!b) return;
-  await fetchCommands();
-  const msSel = $d("boardFilter");
-  const cur = msSel.value;
-  const msIds = b.milestones || [];
-  msSel.replaceChildren(Object.assign(document.createElement("option"), { value: "", textContent: "All" }),
-    ...msIds.map(m => Object.assign(document.createElement("option"), { value: m, textContent: m })));
-  msSel.value = boardMsFilter || cur || "";
-  boardMsFilter = msSel.value;
-  const pend = pendingTasks();
-  const cols = $d("boardCols");
-  cols.replaceChildren(...STATUSES.map(s => {
+let showAllDone = false, boardVersion = 0, lastBoard = null, lastBoardKey = "";
+const boardStatus = $d("boardStatus");
+for (const s of STATUSES) boardStatus.add(new Option(s[0].toUpperCase() + s.slice(1).replace("_", " "), s));
+const boardTools = createTaskBoard(() => { showAllDone = false; paintBoard(); });
+for (const button of $d("counts").querySelectorAll("button")) {
+  button.addEventListener("click", () => {
+    boardTools.restore({boardStatus:button.dataset.status});
+    setView("board");
+    boardStatus.focus({preventScroll:true});
+  });
+}
+async function refreshBoard() {
+  const version = ++boardVersion;
+  const [board] = await Promise.all([fetchBoard(true), fetchCommands()]);
+  if (version !== boardVersion) return;
+  if (!board) {
+    $d("boardCount").textContent = "Board unavailable. Retrying…";
+    $d("downloadReport").disabled = true;
+    lastBoardKey = "";
+    return;
+  }
+  $d("btnAddTask").hidden = !(STATE && STATE.manage);
+  const key = JSON.stringify([board, [...pendingTasks()], STATE?.game]);
+  if (key === lastBoardKey) return;
+  lastBoardKey = key;
+  lastBoard = board;
+  boardTools.update(board, STATE?.demo ? "demo" : STATE?.game || location.pathname);
+  paintBoard();
+}
+function paintBoard() {
+  if (!lastBoard) return;
+  const {rows, compact, report} = boardTools.results();
+  const cols = $d("boardCols"), pend = pendingTasks();
+  const focused = cols.contains(document.activeElement) && document.activeElement.dataset.task;
+  cols.classList.toggle("filtered", compact);
+  cols.replaceChildren(...(compact ? [""] : STATUSES).map(s => {
     const col = document.createElement("div"); col.className = "bcol";
-    const h = document.createElement("h4"); h.textContent = s.replace("_", " "); col.appendChild(h);
-    let cards = (b.tasks || []).filter(t => t.status === s && (!boardMsFilter || t.milestone === boardMsFilter));
-    cards.sort((a, c) => (a.priority - c.priority) || (a.id < c.id ? -1 : 1));
-    if (s === "done" && cards.length > 20 && !showAllDone) {
-      for (const t of cards.slice(0, 20)) col.appendChild(boardCard(t, pend));
+    const cards = s ? rows.filter(t => t.status === s) : rows;
+    if (s) {
+      const h = document.createElement("h4");
+      h.textContent = s.replace("_"," ") + " · " + cards.length;
+      col.appendChild(h);
+    }
+    const limit = s === "done" && !showAllDone ? 20 : cards.length;
+    for (const t of cards.slice(0,limit)) col.appendChild(boardCard(t,pend,report,compact));
+    if (s === "done" && cards.length > 20) {
       const more = document.createElement("button");
-      more.type = "button"; more.textContent = `show all (${cards.length})`;
-      more.addEventListener("click", () => { showAllDone = true; refreshBoard(true); });
+      more.type = "button";
+      more.textContent = showAllDone ? "Collapse" : "Show all (" + cards.length + ")";
+      more.onclick = () => { showAllDone = !showAllDone; paintBoard(); };
       col.appendChild(more);
-    } else {
-      if (s === "done" && showAllDone) {
-        const less = document.createElement("button");
-        less.type = "button"; less.textContent = "collapse";
-        less.addEventListener("click", () => { showAllDone = false; refreshBoard(true); });
-        col.appendChild(less);
-      }
-      for (const t of cards) col.appendChild(boardCard(t, pend));
     }
     return col;
   }));
-  $d("btnAddTask").hidden = !(STATE && STATE.manage);
+  if (focused) [...cols.querySelectorAll(".bcard")].find(c => c.dataset.task === focused)?.focus({preventScroll:true});
 }
-function boardCard(t, pend) {
-  const c = document.createElement("div");
+function boardCard(t, pend, report, compact) {
+  const c = document.createElement("button");
+  c.type = "button";
+  c.dataset.task = t.id;
   c.className = "bcard";
-  c.innerHTML = `<div class="bid"></div><div class="bt"></div><div class="bm"></div>`;
-  c.querySelector(".bid").textContent = `${TYPE_ICON[t.type] || "•"} ${t.id} P${t.priority ?? ""}`;
-  c.querySelector(".bt").textContent = t.title || "";
-  c.querySelector(".bm").textContent = `${t.milestone || ""} · ${t.attempts ?? 0} attempts${pend.has(t.id) ? " · ⏳ pending" : ""}`;
-  c.style.borderLeft = `4px solid ${ST_COLOR[t.status] || "#ccc"}`;
+  const span = (cls,text) => {
+    const item = document.createElement("span");
+    item.className = cls;
+    item.textContent = text;
+    c.append(item);
+  };
+  span("bid", (boardTools.watching(t.id) ? "★ " : "") + (TYPE_ICON[t.type] || "•") + " " + t.id + " P" + (t.priority ?? "") +
+    (compact ? " · " + t.status.replace("_"," ") : ""));
+  span("bt", t.title || "");
+  span("bm", [t.milestone, t.owner, (t.attempts ?? 0) + (t.attempts === 1 ? " attempt" : " attempts"),
+    pend.has(t.id) && "⏳ pending"].filter(Boolean).join(" · "));
+  const deps = report?.waiting[t.id], count = report?.followers[t.id]?.length;
+  if (deps?.length) span("needs", "Needs " + deps.join(", "));
+  if (count) span("impact", count + (count === 1 ? " dependent" : " dependents"));
+  c.style.borderLeft = "4px solid " + (ST_COLOR[t.status] || "#ccc");
   c.addEventListener("click", () => openDrawer(t.id));
   return c;
 }
@@ -1441,6 +1572,7 @@ document.getElementById("addGo").addEventListener("click", e => {
 });
 // ---- graph
 let graphMsFilter = "", gz = 1, graphFit = 1, pan = { x: 0, y: 0 };
+let graphOverview = false;
 const GRAPH_MIN = 9 / 11, GRAPH_MAX = 1.5;
 function computeGraphFit(Wpx, Hpx) {
   const wrap = document.getElementById("graphWrap");
@@ -1450,17 +1582,17 @@ function computeGraphFit(Wpx, Hpx) {
   const maxH = vh * 0.7;
   if (Hpx * fit > maxH) fit = maxH / Hpx;
   if (fit > GRAPH_MAX) fit = GRAPH_MAX;
-  if (fit < GRAPH_MIN) fit = GRAPH_MIN;
   return fit;
 }
 function graphEff() {
   let e = graphFit * gz;
   if (e > GRAPH_MAX) e = GRAPH_MAX;
-  if (e < GRAPH_MIN) e = GRAPH_MIN;
+  if (!graphOverview && e < GRAPH_MIN) e = GRAPH_MIN;
   return e;
 }
 function graphZoom(f) {
   const cur = graphEff();
+  graphOverview = false;
   gz = Math.min(GRAPH_MAX, Math.max(GRAPH_MIN, cur * f)) / graphFit;
   drawGraph();
 }
@@ -1473,7 +1605,11 @@ try {
   if (outB && inB && !document.getElementById("gzFit")) {
     const f = document.createElement("button");
     f.id = "gzFit"; f.type = "button"; f.textContent = "Fit"; f.setAttribute("aria-label", "Reset zoom to fit");
-    f.addEventListener("click", () => { gz = 1; pan = { x: 0, y: 0 }; drawGraph(); });
+    f.addEventListener("click", () => {
+      graphOverview = true; gz = 1; pan = { x: 0, y: 0 };
+      drawGraph();
+      $d("graphWrap").scrollTo(0, 0);
+    });
     outB.after(f);
   }
 } catch (e) {}
@@ -1492,6 +1628,7 @@ async function refreshGraph() {
     ...((b.milestones || []).map(m => Object.assign(document.createElement("option"), { value: m, textContent: m }))));
   msSel.value = graphMsFilter;
   graphData = layoutGraph(b);
+  graphOverview = false;
   gz = 1; pan = { x: 0, y: 0 };
   if (graphData && graphData.Wpx) graphFit = computeGraphFit(graphData.Wpx, graphData.Hpx);
   drawGraph();
@@ -1539,6 +1676,7 @@ function drawGraph() {
   const Wpx = graphData.Wpx || Math.max(400, layers.length * 220 + 120);
   const Hpx = graphData.Hpx || 200;
   const eff = graphEff();
+  $d("graphHint").hidden = eff >= GRAPH_MIN;
   svg.setAttribute("viewBox", `0 0 ${Wpx} ${Hpx}`);
   svg.style.width = Math.round(Wpx * eff) + "px";
   svg.style.height = Math.round(Hpx * eff) + "px";
@@ -1596,7 +1734,11 @@ function drawGraph() {
     const title = document.createElementNS(NS, "title");
     title.textContent = `${id}: ${t.title || ""} (${t.status})`;
     cg.appendChild(title);
-    cg.addEventListener("click", () => openDrawer(id));
+    cg.addEventListener("click", () => {
+      if (eff >= GRAPH_MIN) return openDrawer(id);
+      graphZoom(1);
+      wrap.scrollTo(p.x * graphEff() - wrap.clientWidth / 2, p.y * graphEff() - wrap.clientHeight / 2);
+    });
     g.appendChild(cg);
   }
   // drag to scroll the wrapper (the box scrolls when the drawing is taller/wider)
@@ -1615,13 +1757,24 @@ function drawGraph() {
   }
 }
 // ---- timeline
-let shots = [], shotIdx = 0, playTimer = 0;
+let shots = [], shotIdx = 0, playTimer = 0, reference = null;
+const shotMilestone = new Map();
 document.getElementById("btnTimeline").addEventListener("click", async () => {
   document.getElementById("timeModal").hidden = false;
   await loadShots();
 });
 document.getElementById("timeX").addEventListener("click", () => { document.getElementById("timeModal").hidden = true; stopPlay(); });
-document.getElementById("timeFilter").addEventListener("change", () => { shotIdx = 0; paintShot(); });
+$d("timeFilter").onchange = updateShotTasks;
+$d("timeTask").onchange = () => { stopPlay(); shotIdx = 0; paintShot(); };
+$d("pinShot").onclick = () => {
+  stopPlay();
+  if (reference) reference = null;
+  else {
+    reference = filteredShots()[shotIdx];
+    shotIdx++;
+  }
+  paintShot();
+};
 document.getElementById("timePrev").addEventListener("click", () => timeStep(-1));
 document.getElementById("timeNext").addEventListener("click", () => timeStep(1));
 document.getElementById("timeRange").addEventListener("input", e => { shotIdx = +e.target.value; paintShot(); });
@@ -1632,27 +1785,49 @@ document.getElementById("timePlay").addEventListener("click", e => {
     playTimer = setInterval(() => timeStep(1, true), 700);
   }
 });
-document.getElementById("timeCap").addEventListener("click", () => {
-  const s = filteredShots()[shotIdx];
+function openShot(s) {
   if (s) { document.getElementById("timeModal").hidden = true; stopPlay(); openDrawer(s.task); }
-});
+}
+$d("timeCap").onclick = () => openShot(filteredShots()[shotIdx]);
+$d("refCap").onclick = () => openShot(reference);
 function stopPlay() { clearInterval(playTimer); playTimer = 0; const b = document.getElementById("timePlay"); if (b) b.textContent = "▶ Play"; }
-function filteredShots() {
+function milestoneShots() {
   const f = document.getElementById("timeFilter").value;
-  return shots.filter(s => !f || (BOARD_CACHE && (BOARD_CACHE.tasks || []).find(t => t.id === s.task && t.milestone === f)));
+  return shots.filter(s => !f || shotMilestone.get(s.task) === f);
+}
+function filteredShots() {
+  const task = $d("timeTask").value;
+  return milestoneShots().filter(s => !task || s.task === task);
+}
+function updateShotTasks() {
+  stopPlay();
+  const ids = [...new Set(milestoneShots().map(s => s.task))];
+  $d("timeTask").replaceChildren(new Option("All",""), ...ids.map(id => new Option(id,id)));
+  shotIdx = 0;
+  paintShot();
 }
 async function loadShots() {
+  reference = null;
+  $d("timeMain").hidden = true;
+  $d("timeEmpty").hidden = false;
+  $d("timeEmpty").textContent = "Loading screenshots…";
   try {
     const r = await fetch("api/screenshots", { cache: "no-store" });
-    shots = r.ok ? await r.json() : [];
-  } catch (e) { shots = []; }
-  await fetchBoard();
-  const ms = new Set(shots.map(s => ((BOARD_CACHE.tasks || []).find(t => t.id === s.task) || {}).milestone).filter(Boolean));
+    if (!r.ok) throw new Error();
+    shots = await r.json();
+    $d("timeEmpty").textContent = "No screenshots yet.";
+  } catch (e) {
+    shots = [];
+    $d("timeEmpty").textContent = "Could not load screenshots. Reopen Timeline to retry.";
+  }
+  const board = await fetchBoard();
+  shotMilestone.clear();
+  for (const t of board?.tasks || []) shotMilestone.set(t.id,t.milestone);
+  const ms = new Set(shots.map(s => shotMilestone.get(s.task)).filter(Boolean));
   const sel = document.getElementById("timeFilter");
   sel.replaceChildren(Object.assign(document.createElement("option"), { value: "", textContent: "All" }),
     ...[...ms].map(m => Object.assign(document.createElement("option"), { value: m, textContent: m })));
-  shotIdx = 0;
-  paintShot();
+  updateShotTasks();
 }
 function paintShot() {
   const list = filteredShots();
@@ -1662,9 +1837,19 @@ function paintShot() {
   if (empty) return;
   shotIdx = ((shotIdx % list.length) + list.length) % list.length;
   const s = list[shotIdx];
-  const img = document.getElementById("timeImg");
-  img.src = "api/file?path=" + encodeURIComponent(s.path);
-  document.getElementById("timeCap").textContent = `${s.task} · ${s.title || ""} · ${s.attempt} · ${s.t}`;
+  function showShot(prefix, shot) {
+    const img = $d(prefix+"Img");
+    const path = "api/file?path=" + encodeURIComponent(shot.path);
+    if (img.getAttribute("src") !== path) img.src = path;
+    img.alt = [shot.task,shot.attempt,shot.name].join(" ");
+    $d(prefix+"Cap").textContent = [shot.task,shot.title,shot.attempt,shot.name,shot.t].filter(Boolean).join(" · ");
+  }
+  showShot("time",s);
+  $d("shotPosition").textContent = "Screenshot " + (shotIdx+1) + " of " + list.length;
+  $d("shotRef").hidden = !reference;
+  if (reference) showShot("ref",reference);
+  $d("pinShot").textContent = reference ? "End comparison" : "Compare";
+  $d("pinShot").disabled = !reference && shots.length < 2;
   const rg = document.getElementById("timeRange");
   rg.max = String(list.length - 1); rg.value = String(shotIdx);
 }
@@ -1697,7 +1882,8 @@ bindTag = function (el, id, label) {
     el._drawerBound = true;
     el.addEventListener("click", () => {
       const ch = chars.get(id);
-      const task = ch && ch.task ? ch.task : (label.match(/T-\d+/) || [])[0];
+      if (ch) studio.inspect(ch.agent);
+      const task = ch?.task;
       if (task) openDrawer(task);
     });
   }
@@ -1719,15 +1905,6 @@ bindPlate = function (el, i, label) {
       el.textContent += " 👁";
       el.title = (el.title || "") + " · click to watch live log";
     }
-  }
-};
-// remember which task each character works on (for drawer opens)
-const _applyState = applyState;
-applyState = function (st) {
-  _applyState(st);
-  for (const [id, ch] of chars) {
-    const job = (st.jobs || []).find(j => j.agent === ch.agent && ("desk" + laneDesk((j.station || "").split(":")[1])) === ch.targetKey);
-    if (job && job.task) ch.task = job.task;
   }
 };
 
@@ -2161,7 +2338,7 @@ renderSide = function (st) {
   if (VIEW === "graph" && graphData) drawGraph();
   if (VIEW === "stats" && !STATS_CACHE) refreshStats();
 };
-setView(["board", "graph", "stats", "notes", "settings"].includes(VIEW) ? VIEW : "office");
+setView(["board", "graph", "stats", "notes", "release", "settings"].includes(VIEW) ? VIEW : "office");
 if (/^T-\d+$/.test(DEEP.get("task") || "")) setTimeout(() => openDrawer(DEEP.get("task")), 600);
 
 // ------------------------------------------------------------------ phase 4: settings, approvals, bench
@@ -2532,7 +2709,7 @@ try {
 let APPROVALS = [];
 async function refreshApprovals() {
   try {
-    const r = await api("api/approvals", { cache: "no-store" });
+    const r = await api("api/approvals" + sceneQuery(), { cache: "no-store" });
     if (!r.ok) return;
     const d = await r.json();
     APPROVALS = d.pending || [];

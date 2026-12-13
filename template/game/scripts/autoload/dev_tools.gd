@@ -106,4 +106,14 @@ func _process(_delta: float) -> void:
 			else:
 				var err := img.save_png(_screenshot_path)
 				print("DevTools: screenshot saved to %s (err=%d)" % [_screenshot_path, err])
-	Game.request_quit()
+	_quit_game()
+
+
+## Quit through the Game autoload when present (normal template), else quit directly.
+## Adopted games have no Game autoload, so this must not reference `Game` by name.
+func _quit_game() -> void:
+	var game_node: Node = get_tree().root.get_node_or_null("Game")
+	if game_node != null and game_node.has_method("request_quit"):
+		game_node.call("request_quit")
+	else:
+		get_tree().quit()
