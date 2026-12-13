@@ -188,4 +188,5 @@ tests/themes/live.test.js
 tests/themes/package.json
 tests/themes/scene.test.js
 tests/themes/themes.test.js
+USER-JOURNEY.md
 VERSION

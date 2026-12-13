@@ -16,7 +16,7 @@ class FirstRunTests(unittest.TestCase):
         files = read_files()
         for name in ("launcher.py", "Start Here.bat", "Preview Office.bat"):
             self.assertIn(name, files)
-        for name in ("README.md", "START-HERE.md", "SECURITY.md", "docs/manual.md",
+        for name in ("README.md", "START-HERE.md", "USER-JOURNEY.md", "SECURITY.md", "docs/manual.md",
                      "docs/feature-guide.md", "docs/publishing.md"):
             for link in re.findall(r"\]\(([^)]+)\)", files[name].decode()):
                 if link.startswith(("#", "https:", "http:")):

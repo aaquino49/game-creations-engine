@@ -4,6 +4,8 @@ A Windows toolkit for building Godot games. Start with a playable puzzle game, c
 
 ## Windows 11 • Start here
 
+**New here?** [Follow the user journey](USER-JOURNEY.md) to play a sample, make your first change, and decide whether to set up an AI team.
+
 **For the easiest first run**, look under GitHub **Releases** for **Game-Creations-Engine-Windows.zip**. Extract the ZIP, then open **Game Creations Engine.exe**. Choose **Tutorial** to light a path, **Play** to try either game, or **Make a copy → Local only** to create your own project.
 
 The packaged app includes both playable games and the Office simulator. No installation, AI login, Python, Git or Godot is needed for these activities. The preview executable is unsigned. Download only from a trusted release and check its published hash.
